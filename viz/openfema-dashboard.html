@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FEMA Disaster Data Explorer | Andrew Rumbach</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wght@0,400;0,500;0,700;0,900;1,400&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+<style>
+/* ------------------------------------------------------------------
+   Look: one white column on a gray page, thin rules between sections,
+   outlined pill buttons, small bold section titles with an italic
+   subtitle, and bars drawn inside table rows.
+   ------------------------------------------------------------------ */
+:root {
+    --accent: #003366;        /* FEMA navy, matches the existing dashboard */
+    --accent-dark: #001f3f;
+    --accent-light: #dbe5ef;
+    --deny: #b3261e;
+    --ink: #222;
+    --ink-soft: #555;
+    --ink-faint: #8a8a8a;
+    --rule: #333;
+    --hair: #ddd;
+    --track: #eeeeee;
+    --page: #e5e5e5;
+}
+* { box-sizing: border-box; }
+body {
+    margin: 0; background: var(--page); color: var(--ink);
+    font-family: Archivo, "Helvetica Neue", Helvetica, Arial, sans-serif;
+    font-size: 14px; line-height: 1.5;
+}
+a { color: var(--accent); }
+.topnav {
+    max-width: 880px; margin: 0 auto; padding: 12px 24px;
+    display: flex; justify-content: space-between; font-size: 13px;
+}
+.topnav a { color: var(--ink-soft); text-decoration: none; }
+.topnav a.home { color: var(--accent); font-weight: 700; }
+
+.page { max-width: 880px; margin: 0 auto 48px; background: #fff; padding: 36px 44px 44px; }
+h1 { font-size: 26px; font-weight: 500; margin: 0 0 12px; color: var(--accent); letter-spacing: -0.3px; }
+.intro { font-size: 14px; color: var(--ink-soft); margin: 0 0 20px; }
+
+/* Pills */
+.pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; align-items: center; }
+.pills .lead { font-size: 13px; color: var(--ink-soft); margin-right: 6px; }
+.pill {
+    font: inherit; font-size: 13px; padding: 5px 10px; border-radius: 3px; cursor: pointer;
+    background: #fff; color: var(--accent); border: 1px solid var(--accent);
+}
+.pill:hover { background: var(--accent-light); }
+.pill.on { background: var(--accent); color: #fff; font-weight: 700; }
+.pill.soon { color: #b5b5b5; border-color: #d5d5d5; }
+.pill.soon:hover { background: #f6f6f6; }
+.pill.soon.on { background: #f0f0f0; color: #888; border-color: #bbb; font-weight: 400; }
+.themes { display: flex; flex-wrap: wrap; gap: 0 22px; border-bottom: 1px solid var(--hair); margin: 0 0 18px; }
+.theme { font: inherit; font-size: 15px; background: none; border: none; border-bottom: 3px solid transparent;
+         padding: 6px 0 8px; margin-bottom: -1px; cursor: pointer; color: var(--ink-soft); }
+.theme:hover { color: var(--accent); }
+.theme.on { color: var(--accent); border-bottom-color: var(--accent); font-weight: 700; }
+.theme.soon { color: #b0b0b0; }
+.theme.soon.on { color: #888; border-bottom-color: #bbb; }
+.theme .tag { font-size: 10px; text-transform: uppercase; letter-spacing: .5px; margin-left: 4px; }
+
+select, input[type=search] {
+    font: inherit; font-size: 13px; color: var(--accent);
+    border: 1px solid #bbb; border-radius: 3px; padding: 4px 6px; background: #fff;
+}
+input[type=search] { width: 100%; padding: 9px 10px; font-size: 14px; background: #f6f6f6; color: var(--ink); }
+.row-controls { display: flex; align-items: center; gap: 6px; font-size: 13px; margin: 10px 0 14px; flex-wrap: wrap; }
+
+/* Sections */
+.block { border-top: 1px solid var(--rule); padding-top: 12px; margin-top: 30px; }
+.block h3 { font-size: 15px; font-weight: 900; margin: 0; }
+.block .sub { font-style: italic; font-size: 12px; color: var(--ink-soft); margin: 2px 0 12px; }
+.place-head { border-top: 1px solid var(--rule); margin-top: 26px; padding-top: 10px; }
+.place-head .kicker { font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--ink-soft); }
+.place-head h2 { font-size: 26px; font-weight: 700; margin: 0; }
+.place-head button { margin-top: 6px; }
+.small { font-size: 11px; color: var(--ink-soft); }
+.note { font-size: 12px; font-style: italic; color: var(--ink-soft); margin-top: 8px; }
+
+/* Bar tables (bars drawn inside rows) */
+.bartable { width: 100%; border-collapse: collapse; font-size: 13px; }
+.bartable td, .bartable th { padding: 5px 6px; border-bottom: 1px dotted #ccc; vertical-align: middle; }
+.bartable th { font-size: 11px; font-weight: 400; color: var(--ink-soft); text-align: left; border-bottom: none; vertical-align: bottom; }
+.bartable .rank { width: 28px; text-align: right; font-weight: 700; color: var(--ink-soft); }
+.bartable .name { color: var(--ink-soft); }
+.bartable .num { text-align: right; font-weight: 700; white-space: nowrap; }
+.bartable .num.soft { font-weight: 400; color: var(--ink-soft); }
+.bartable th.num { font-weight: 400; }
+.bartable .barcell { width: 32%; }
+.bar { height: 9px; background: var(--track); position: relative; }
+.bar span { position: absolute; left: 0; top: 0; bottom: 0; background: var(--accent); }
+.bar span.deny { background: var(--deny); }
+.bartable tr.click { cursor: pointer; }
+.bartable tr.click:hover td { background: #f6f8fb; }
+.bartable tr.sel td { background: var(--accent-light); }
+
+/* Key statistics grid */
+.stats { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; }
+.stat { border-top: 1px solid var(--hair); padding: 8px 0 12px; }
+.stat .k { font-size: 12px; font-weight: 500; }
+.stat .v { font-size: 22px; font-weight: 700; }
+.stat .v.big { font-size: 26px; color: var(--accent); }
+.stat .v.deny { color: var(--deny); }
+.stat .s { font-size: 11px; color: var(--ink-soft); }
+
+/* Charts */
+svg { display: block; overflow: visible; }
+.axis text { font-family: Archivo, sans-serif; font-size: 11px; fill: var(--ink-soft); }
+.axis path, .axis line { stroke: #bbb; }
+.grid line { stroke: #eee; }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; font-size: 12px; color: var(--ink-soft); margin: 4px 0 6px; }
+.legend i { display: inline-block; width: 10px; height: 10px; margin-right: 5px; vertical-align: -1px; }
+.tooltip {
+    position: fixed; pointer-events: none; background: #fff; border: 1px solid #999;
+    padding: 6px 8px; font-size: 12px; line-height: 1.4; display: none; z-index: 10; max-width: 260px;
+}
+.map-state { stroke: #fff; stroke-width: 0.6; cursor: pointer; }
+.map-state:hover { stroke: var(--ink); stroke-width: 1.2; }
+.map-state.sel { stroke: var(--ink); stroke-width: 2; }
+.ramp { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--ink-soft); margin-top: 4px; }
+
+/* Disaster list */
+.listwrap { max-height: 520px; overflow-y: auto; border-bottom: 1px solid var(--hair); }
+.list { width: 100%; border-collapse: collapse; font-size: 12px; }
+.list th { position: sticky; top: 0; background: #fff; text-align: left; font-weight: 400; color: var(--ink-soft);
+           border-bottom: 1px solid var(--rule); padding: 6px; cursor: pointer; white-space: nowrap; }
+.list th.num, .list td.num { text-align: right; }
+.list td { padding: 5px 6px; border-bottom: 1px dotted #ddd; vertical-align: top; }
+.list td.nw { white-space: nowrap; }
+.list .typ { display: block; font-size: 11px; color: var(--ink-faint); }
+.list th .arrow { color: var(--accent); }
+
+.loading { padding: 60px 0; text-align: center; color: var(--ink-soft); }
+.error { padding: 30px 0; color: var(--deny); }
+.notes { font-size: 11px; line-height: 1.55; color: var(--ink); border-top: 1px solid var(--hair); margin-top: 34px; padding-top: 10px; }
+.notes p { margin: 0 0 8px; }
+
+.soon-panel { border-top: 1px solid var(--rule); margin-top: 26px; padding-top: 12px; }
+.soon-panel h2 { font-size: 22px; font-weight: 700; margin: 0 0 6px; color: #888; }
+.soon-panel li { margin-bottom: 4px; }
+
+.panel { display: none; }
+.panel.on { display: block; }
+
+@media (max-width: 640px) {
+    .page { padding: 22px 16px 30px; }
+    .stats { grid-template-columns: 1fr; }
+    .bartable .barcell { width: 25%; }
+}
+</style>
+<!-- GoatCounter analytics -->
+<script data-goatcounter="https://disasterlab.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+</head>
+<body>
+
+<div class="topnav">
+    <a href="/disasterlab.html">&larr; Data Dashboards and Visualizations</a>
+    <a class="home" href="/">Disaster Lab</a>
+</div>
+
+<div class="page">
+    <h1>FEMA Disaster Data Explorer</h1>
+    <p class="intro">
+        This page pulls live data from <a href="https://www.fema.gov/about/openfema/data-sets" target="_blank">OpenFEMA</a>,
+        the Federal Emergency Management Agency's public data service, and organizes it by FEMA program.
+        Start with disaster declarations: how many were approved and denied, how long decisions took,
+        and how much FEMA aid followed. Select a state in the ranking or on the map to see its numbers.
+    </p>
+
+    <nav class="themes" role="tablist">
+        <button class="theme on" data-panel="declarations">Disaster Declarations</button>
+        <button class="theme soon" data-panel="ia" title="In development">Individual Assistance<span class="tag">soon</span></button>
+        <button class="theme soon" data-panel="pa" title="In development">Public Assistance<span class="tag">soon</span></button>
+        <button class="theme soon" data-panel="hm" title="In development">Hazard Mitigation<span class="tag">soon</span></button>
+        <button class="theme soon" data-panel="nfip" title="In development">Flood Insurance<span class="tag">soon</span></button>
+    </nav>
+
+    <!-- ================= DISASTER DECLARATIONS ================= -->
+    <div class="panel on" id="panel-declarations">
+        <div class="row-controls">
+            From <select id="fromYear"></select> to <select id="toYear"></select>
+        </div>
+        <div class="pills" id="typePills">
+            <span class="lead">Declaration type</span>
+            <button class="pill" data-type="">All</button>
+            <button class="pill on" data-type="Major Disaster">Major disasters</button>
+            <button class="pill" data-type="Emergency">Emergencies</button>
+            <button class="pill" data-type="Fire Management">Fire management</button>
+        </div>
+
+        <div id="loading" class="loading">Loading declarations from OpenFEMA&hellip;</div>
+        <div id="error" class="error" style="display:none"></div>
+
+        <div id="content" style="display:none">
+
+            <div class="block">
+                <h3 id="rankTitle"></h3>
+                <div class="pills" id="measurePills" style="margin-top:10px">
+                    <button class="pill on" data-m="count">Declarations</button>
+                    <button class="pill" data-m="denied">Requests denied</button>
+                    <button class="pill" data-m="rate">Denial rate</button>
+                    <button class="pill" data-m="days">Median days to decision</button>
+                    <button class="pill" data-m="aid">FEMA aid</button>
+                </div>
+                <table class="bartable" id="rankTable"></table>
+                <div class="small" style="margin-top:6px">Select a row to show that state below.</div>
+                <button class="pill" id="showAll" style="margin-top:8px">Show all</button>
+            </div>
+
+            <div class="block">
+                <h3 id="mapTitle"></h3>
+                <div class="sub">Select a state to show it below. Territories are listed under the map.</div>
+                <div id="map"></div>
+                <div class="ramp" id="mapRamp"></div>
+                <div class="small" id="territories" style="margin-top:6px"></div>
+            </div>
+
+            <div style="margin-top:26px">
+                <label class="small" for="search" style="font-weight:700;color:var(--ink)">Search for a state or territory</label>
+                <input id="search" type="search" list="stateList" placeholder="e.g. Louisiana, Puerto Rico">
+                <datalist id="stateList"></datalist>
+            </div>
+
+            <div class="place-head">
+                <div class="kicker" id="placeKicker">Nation</div>
+                <h2 id="placeName">United States</h2>
+                <button class="pill" id="clearState" style="display:none">&larr; Whole U.S.</button>
+            </div>
+
+            <div class="block">
+                <h3 id="statsTitle"></h3>
+                <div class="stats" id="stats"></div>
+            </div>
+
+            <div class="block">
+                <h3 id="yearTitle"></h3>
+                <div class="sub">Declarations by year declared. Shading marks presidential administrations.</div>
+                <div class="legend" id="yearLegend"></div>
+                <div id="yearChart"></div>
+            </div>
+
+            <div class="block">
+                <h3 id="adminTitle"></h3>
+                <div class="sub">Major disaster and emergency requests, grouped by the administration in office on the decision date.</div>
+                <table class="bartable" id="adminTable"></table>
+            </div>
+
+            <div class="block">
+                <h3 id="swarmTitle"></h3>
+                <div class="sub">Each dot is a state. Major disaster and emergency requests decided in the years selected.</div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:24px">
+                    <div><div class="small" style="text-transform:uppercase;letter-spacing:.5px">Denial rate</div><div id="swarmRate"></div></div>
+                    <div><div class="small" style="text-transform:uppercase;letter-spacing:.5px">Median days to decision</div><div id="swarmDays"></div></div>
+                </div>
+            </div>
+
+            <div class="block">
+                <h3 id="incidentTitle"></h3>
+                <div class="sub">Ten most common incident types among the declarations selected.</div>
+                <table class="bartable" id="incidentTable"></table>
+            </div>
+
+            <div class="block">
+                <h3 id="listTitle"></h3>
+                <div class="sub">Select a column to sort. Days is days from request to declaration. Dollar totals are FEMA's running totals and grow for years after a disaster.</div>
+                <div class="row-controls"><input id="listSearch" type="search" placeholder="Filter by name or disaster number, e.g. Hurricane, 4337" style="font-size:13px"></div>
+                <div class="listwrap"><table class="list" id="list"></table></div>
+                <div class="small" id="listNote" style="margin-top:6px"></div>
+            </div>
+
+            <div class="notes">
+                <p><strong>Notes:</strong> Approved declarations come from FEMA's
+                <a href="https://www.fema.gov/openfema-data-page/fema-web-disaster-declarations-v1" target="_blank">FEMA Web Disaster Declarations</a> dataset, one row per disaster.
+                Denied requests come from <a href="https://www.fema.gov/openfema-data-page/declaration-denials-v1" target="_blank">Declaration Denials</a>, which FEMA publishes only after a final decision; pending requests and requests under appeal are not counted, and recent denials can appear with a lag.
+                Denial rate is denied requests divided by all decided major disaster and emergency requests. Fire management declarations follow a separate process and are left out of denial rates and days to decision.
+                Days (to decision) run from the request date to the declaration date (approvals) or the date of the final decision (denials); values below zero or above 1,500 days are treated as data errors and dropped.
+                Years refer to the year declared for approvals and the year of the final decision for denials.</p>
+                <p>FEMA aid comes from <a href="https://www.fema.gov/openfema-data-page/fema-web-disaster-summaries-v1" target="_blank">FEMA Web Disaster Summaries</a>: household aid approved under the Individuals and Households Program, plus Public Assistance and Hazard Mitigation Grant Program dollars obligated. These are running totals; recent disasters show little or no aid because spending takes years.
+                Approved declarations for Tribal Nations appear under the state in this data.</p>
+                <p>Data are loaded live from the OpenFEMA API each time the page opens. This product uses the FEMA OpenFEMA API, but is not endorsed by FEMA. The Federal Government or FEMA cannot vouch for the data or analyses derived from these data after the data have been retrieved from the Agency's website(s). Questions or errors? <a href="/contact.html">Contact me</a>.</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= PLACEHOLDER THEMES ================= -->
+    <div class="panel" id="panel-ia"><div class="soon-panel">
+        <h2>Individual Assistance: in development</h2>
+        <p>Aid paid directly to households after a disaster, such as housing repair and rental help. Planned views:</p>
+        <ul>
+            <li>Applications, approvals and dollars per disaster, down to county, ZIP code and census tract (<a href="https://www.fema.gov/openfema-data-page/individual-assistance-aggregate-data-v1" target="_blank">IA Aggregate Data</a>)</li>
+            <li>Homeowners compared with renters, by level of damage (<a href="https://www.fema.gov/openfema-data-page/housing-assistance-program-data-owners-v2" target="_blank">Owners</a> and <a href="https://www.fema.gov/openfema-data-page/housing-assistance-program-data-renters-v2" target="_blank">Renters</a>)</li>
+        </ul>
+    </div></div>
+    <div class="panel" id="panel-pa"><div class="soon-panel">
+        <h2>Public Assistance: in development</h2>
+        <p>Grants to state, local and tribal governments and some nonprofits to clear debris and rebuild public facilities. Planned views:</p>
+        <ul>
+            <li>Funded projects and dollars by county and damage category (<a href="https://www.fema.gov/openfema-data-page/public-assistance-funded-projects-details-v2" target="_blank">PA Funded Projects Details</a>)</li>
+            <li>How far applicants have moved through FEMA's process (<a href="https://www.fema.gov/openfema-data-page/public-assistance-applicants-program-deliveries-v1" target="_blank">PA Applicants Program Deliveries</a>)</li>
+            <li>Time to decide second appeals at FEMA headquarters (<a href="https://www.fema.gov/openfema-data-page/public-assistance-second-appeals-tracker-v1" target="_blank">PA Second Appeals Tracker</a>)</li>
+        </ul>
+    </div></div>
+    <div class="panel" id="panel-hm"><div class="soon-panel">
+        <h2>Hazard Mitigation: in development</h2>
+        <p>Money to reduce future losses, such as buyouts, elevations and stronger infrastructure. Planned views:</p>
+        <ul>
+            <li>Mitigation money each disaster unlocks, and how much is still unspent (<a href="https://www.fema.gov/openfema-data-page/hazard-mitigation-grant-program-disaster-summaries-v3" target="_blank">HMGP Disaster Summaries</a>)</li>
+            <li>Mitigation grant applications by program, state and project type (<a href="https://www.fema.gov/openfema-data-page/HMA-Subapplications-v2" target="_blank">HMA Subapplications</a>)</li>
+        </ul>
+    </div></div>
+    <div class="panel" id="panel-nfip"><div class="soon-panel">
+        <h2>Flood Insurance (NFIP): in development</h2>
+        <p>The National Flood Insurance Program. Planned views:</p>
+        <ul>
+            <li>Share of homes with flood insurance, by county (<a href="https://www.fema.gov/openfema-data-page/nfip-residential-penetration-rates-v1" target="_blank">NFIP Residential Penetration Rates</a>)</li>
+            <li>Flood insurance claims over time, from summaries of the 2.7 million-row <a href="https://www.fema.gov/openfema-data-page/nfip-redacted-claims-v3" target="_blank">NFIP Claims</a> dataset</li>
+        </ul>
+    </div></div>
+</div>
+
+<div class="tooltip" id="tip"></div>
+
+<script>
+(function () {
+'use strict';
+
+/* ============================== settings ============================== */
+const API = 'https://www.fema.gov/api/open';
+const MAP_URL = 'https://cdn.jsdelivr.net/npm/us-atlas@3.0.1/states-albers-10m.json';
+const DEFAULT_FROM = 2000;
+const ACCENT = '#003366', DENY = '#b3261e';
+const TYPE_COLORS = { 'Major Disaster': '#003366', 'Emergency': '#7f9fc0', 'Fire Management': '#c8553d' };
+const TYPES = ['Major Disaster', 'Emergency', 'Fire Management'];
+
+// A decision belongs to the administration in office on the decision date.
+const ADMINS = [
+    { name: 'Trump (2nd term)', start: '2025-01-20' },
+    { name: 'Biden',            start: '2021-01-20' },
+    { name: 'Trump (1st term)', start: '2017-01-20' },
+    { name: 'Obama',            start: '2009-01-20' },
+    { name: 'G.W. Bush',        start: '2001-01-20' },
+    { name: 'Clinton',          start: '1993-01-20' },
+    { name: 'G.H.W. Bush',      start: '1989-01-20' },
+    { name: 'Reagan',           start: '1981-01-20' },
+    { name: 'Carter',           start: '1977-01-20' },
+    { name: 'Ford',             start: '1974-08-09' },
+    { name: 'Nixon',            start: '1969-01-20' },
+    { name: 'Johnson',          start: '1963-11-22' },
+    { name: 'Kennedy',          start: '1961-01-20' },
+    { name: 'Eisenhower',       start: '1953-01-20' },
+];
+
+// Postal code -> census FIPS code, used to join FEMA data to the map.
+const FIPS = { AL:'01',AK:'02',AZ:'04',AR:'05',CA:'06',CO:'08',CT:'09',DE:'10',DC:'11',FL:'12',GA:'13',HI:'15',ID:'16',IL:'17',IN:'18',IA:'19',KS:'20',KY:'21',LA:'22',ME:'23',MD:'24',MA:'25',MI:'26',MN:'27',MS:'28',MO:'29',MT:'30',NE:'31',NV:'32',NH:'33',NJ:'34',NM:'35',NY:'36',NC:'37',ND:'38',OH:'39',OK:'40',OR:'41',PA:'42',RI:'44',SC:'45',SD:'46',TN:'47',TX:'48',UT:'49',VT:'50',VA:'51',WA:'53',WV:'54',WI:'55',WY:'56' };
+
+/* Each measure used by the ranking, the map and the pills. */
+const MEASURES = {
+    count:  { label: 'Declarations',             title: 'Declarations',             fmt: n => fmtInt(n) },
+    denied: { label: 'Requests denied',          title: 'Requests Denied',          fmt: n => fmtInt(n), deny: true },
+    rate:   { label: 'Denial rate',              title: 'Denial Rate',              fmt: n => (n * 100).toFixed(1) + '%', deny: true, minDecided: 10 },
+    days:   { label: 'Median days to decision',  title: 'Median Days to Decision',  fmt: n => Math.round(n) + ' days' },
+    aid:    { label: 'FEMA aid',                 title: 'FEMA Aid',                 fmt: n => money(n) },
+};
+
+/* ============================== state ============================== */
+let declarations = [], denials = [], stateNames = new Map(), usTopo = null;
+const ui = { from: DEFAULT_FROM, to: null, type: 'Major Disaster', measure: 'count', state: '', showAll: false, sortKey: 'declarationDate', sortDir: -1 };
+
+/* ============================== helpers ============================== */
+const $ = id => document.getElementById(id);
+const fmtInt = n => Math.round(n).toLocaleString('en-US');
+const yearOf = d => (d ? +d.slice(0, 4) : null);
+function money(n) {
+    if (n === null || n === undefined) return '';
+    if (n >= 1e9) return '$' + (n / 1e9).toFixed(1) + 'B';
+    if (n >= 1e6) return '$' + (n / 1e6).toFixed(1) + 'M';
+    if (n >= 1e3) return '$' + Math.round(n / 1e3) + 'K';
+    return '$' + Math.round(n);
+}
+function esc(s) {
+    return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function daysBetween(a, b) {
+    if (!a || !b) return null;
+    const d = Math.round((new Date(b) - new Date(a)) / 86400000);
+    return d >= 0 && d <= 1500 ? d : null;    // drop impossible values from bad source dates
+}
+function median(arr) {
+    const v = arr.filter(x => x !== null && x !== undefined).sort((a, b) => a - b);
+    if (!v.length) return null;
+    const m = Math.floor(v.length / 2);
+    return v.length % 2 ? v[m] : (v[m - 1] + v[m]) / 2;
+}
+// FEMA stores names in capitals; show them in title case ("SEVERE STORMS" -> "Severe Storms").
+const titleCase = s => String(s || '').toLowerCase().replace(/(^|[\s\-\/(])([a-z])/g, (m, a, b) => a + b.toUpperCase())
+    .replace(/\b(And|Of|The|With|In|On|To|From|For|Due)\b/g, w => w.toLowerCase()).replace(/^./, c => c.toUpperCase());
+const adminFor = iso => { const a = ADMINS.find(x => iso && iso.slice(0, 10) >= x.start); return a ? a.name : null; };
+const yearSpan = () => ui.from === ui.to ? `${ui.from}` : `${ui.from}\u2013${String(ui.to).slice(-2)}`;
+const placeLabel = () => ui.state ? stateNames.get(ui.state) : 'United States';
+
+const tip = $('tip');
+function showTip(html, ev) { tip.innerHTML = html; tip.style.display = 'block'; moveTip(ev); }
+function moveTip(ev) { tip.style.left = Math.min(ev.clientX + 12, innerWidth - 270) + 'px'; tip.style.top = (ev.clientY + 12) + 'px'; }
+function hideTip() { tip.style.display = 'none'; }
+
+// OpenFEMA returns up to 10,000 rows per call; page with $skip until a short page comes back.
+async function fetchAll(version, entity, params) {
+    const size = 10000; let rows = [], skip = 0;
+    while (true) {
+        const qs = new URLSearchParams({ ...params, $top: size, $skip: skip });
+        const r = await fetch(`${API}/${version}/${entity}?${qs}`);
+        if (!r.ok) throw new Error(`${entity}: HTTP ${r.status}`);
+        const page = (await r.json())[entity] || [];
+        rows = rows.concat(page);
+        if (page.length < size) return rows;
+        skip += size;
+    }
+}
+
+/* ============================== load ============================== */
+async function load() {
+    const [decl, summ, den, topo] = await Promise.all([
+        fetchAll('v1', 'FemaWebDisasterDeclarations', { $select: 'disasterNumber,declarationDate,declarationRequestDate,disasterName,declarationType,stateCode,stateName,incidentType,disasterPageUrl' }),
+        fetchAll('v1', 'FemaWebDisasterSummaries', { $select: 'disasterNumber,totalAmountIhpApproved,totalObligatedAmountPa,totalObligatedAmountHmgp' }),
+        fetchAll('v1', 'DeclarationDenials', { $select: 'stateAbbreviation,state,declarationRequestDate,declarationRequestType,requestedIncidentTypes,incidentName,currentRequestStatus,requestStatusDate' }),
+        d3.json(MAP_URL),
+    ]);
+    usTopo = topo;
+    const aid = new Map(summ.map(s => [s.disasterNumber, s]));
+    declarations = decl.map(d => {
+        const s = aid.get(d.disasterNumber) || {};
+        const ihp = s.totalAmountIhpApproved ?? null, pa = s.totalObligatedAmountPa ?? null, hmgp = s.totalObligatedAmountHmgp ?? null;
+        stateNames.set(d.stateCode, d.stateName);
+        return {
+            ...d, year: yearOf(d.declarationDate),
+            requested: d.declarationType !== 'Fire Management',
+            days: d.declarationType === 'Fire Management' ? null : daysBetween(d.declarationRequestDate, d.declarationDate),
+            admin: adminFor(d.declarationDate),
+            ihp, pa, hmgp, aid: (ihp || 0) + (pa || 0) + (hmgp || 0),
+        };
+    });
+    denials = den.filter(d => d.currentRequestStatus === 'Turndown').map(d => ({
+        stateCode: d.stateAbbreviation, stateName: d.state, declarationType: d.declarationRequestType,
+        incidentTypes: (d.requestedIncidentTypes || '').split(',').map(s => s.trim()),
+        name: d.incidentName, year: yearOf(d.requestStatusDate),
+        days: daysBetween(d.declarationRequestDate, d.requestStatusDate),
+        admin: adminFor(d.requestStatusDate),
+    })).filter(d => d.year >= 1953);
+    denials.forEach(d => { if (!stateNames.has(d.stateCode) && d.stateName) stateNames.set(d.stateCode, d.stateName); });
+}
+
+/* ============================== filtering ============================== */
+// Everything that depends on the year range and type (not on the selected state).
+function inScope() {
+    const keep = d => d.year >= ui.from && d.year <= ui.to && (!ui.type || d.declarationType === ui.type);
+    return { decl: declarations.filter(keep), den: denials.filter(keep) };
+}
+function forState(rows, st) { return st ? rows.filter(d => d.stateCode === st) : rows; }
+
+// Summary numbers for any set of rows.
+function summarize(decl, den) {
+    const req = decl.filter(d => d.requested);
+    const decided = req.length + den.length;
+    return {
+        count: decl.length, denied: den.length, approvedReq: req.length, decided,
+        rate: decided ? den.length / decided : null,
+        days: median(req.map(d => d.days).concat(den.map(d => d.days))),
+        aid: d3.sum(decl, d => d.aid),
+        byType: Object.fromEntries(TYPES.map(t => [t, decl.filter(d => d.declarationType === t).length])),
+    };
+}
+function byState(scope) {
+    const codes = new Set([...scope.decl.map(d => d.stateCode), ...scope.den.map(d => d.stateCode)]);
+    return [...codes].map(code => ({ code, name: stateNames.get(code) || code,
+        ...summarize(forState(scope.decl, code), forState(scope.den, code)) }));
+}
+function measureValue(row, m) {
+    if (m === 'rate' && row.decided < MEASURES.rate.minDecided) return null;
+    return row[m];
+}
+
+/* ============================== render ============================== */
+function render() {
+    const scope = inScope();
+    const states = byState(scope);
+    renderRanking(states);
+    renderMap(states);
+    renderPlace();
+    const decl = forState(scope.decl, ui.state), den = forState(scope.den, ui.state);
+    renderStats(summarize(decl, den));
+    renderYears(decl);
+    renderAdmins(decl, den);
+    renderSwarms(states);
+    renderIncidents(decl);
+    renderList();
+}
+
+function renderRanking(states) {
+    const m = MEASURES[ui.measure];
+    const rows = states.map(s => ({ ...s, v: measureValue(s, ui.measure) })).filter(s => s.v !== null)
+        .sort((a, b) => b.v - a.v);
+    const shown = ui.showAll ? rows : rows.slice(0, 10);
+    const max = d3.max(rows, r => r.v) || 1;
+    const unit = ui.showAll ? `All ${rows.length} States and Territories` : 'Top 10 States and Territories';
+    $('rankTitle').textContent = `${unit} by ${m.title}, ${yearSpan()}`;
+    $('showAll').textContent = ui.showAll ? 'Show top 10' : `Show all ${rows.length}`;
+    $('rankTable').innerHTML = shown.map((r, i) => `
+        <tr class="click ${r.code === ui.state ? 'sel' : ''}" data-code="${esc(r.code)}">
+            <td class="rank">${i + 1}</td><td class="name">${esc(r.name)}</td>
+            <td class="barcell"><div class="bar"><span class="${m.deny ? 'deny' : ''}" style="width:${(100 * r.v / max).toFixed(1)}%"></span></div></td>
+            <td class="num">${m.fmt(r.v)}</td></tr>`).join('') +
+        (ui.measure === 'rate' ? `<tr><td colspan="4" class="small" style="border:none">States with fewer than ${MEASURES.rate.minDecided} decided requests are left out.</td></tr>` : '');
+    $('rankTable').querySelectorAll('tr.click').forEach(tr => tr.addEventListener('click', () => selectState(tr.dataset.code)));
+}
+
+function renderMap(states) {
+    const m = MEASURES[ui.measure];
+    $('mapTitle').textContent = `${m.title} by State, ${yearSpan()}`;
+    const vals = new Map(states.map(s => [s.code, measureValue(s, ui.measure)]));
+    const byFips = new Map(Object.entries(FIPS).map(([code, f]) => [f, code]));
+    const width = $('map').clientWidth || 790, height = width * 610 / 975;
+    const domain = [0, d3.max([...vals.values()].filter(v => v !== null)) || 1];
+    const color = d3.scaleQuantize().domain(domain).range(d3.quantize(d3.interpolateRgb('#eef2f7', m.deny ? DENY : ACCENT), 7));
+
+    const svg = d3.select('#map').html('').append('svg').attr('viewBox', `0 0 975 610`).attr('width', width).attr('height', height);
+    const path = d3.geoPath();
+    const features = topojson.feature(usTopo, usTopo.objects.states).features;
+    svg.selectAll('path').data(features).join('path')
+        .attr('class', f => 'map-state' + (byFips.get(f.id) === ui.state ? ' sel' : ''))
+        .attr('d', path)
+        .attr('fill', f => { const v = vals.get(byFips.get(f.id)); return v === null || v === undefined ? '#f4f4f4' : color(v); })
+        .on('mousemove', (ev, f) => { const c = byFips.get(f.id), v = vals.get(c);
+            showTip(`<strong>${esc(stateNames.get(c) || f.properties.name)}</strong><br>${m.label}: ${v === null || v === undefined ? 'n/a' : m.fmt(v)}`, ev); })
+        .on('mouseleave', hideTip)
+        .on('click', (ev, f) => { hideTip(); selectState(byFips.get(f.id)); });
+    svg.append('path').datum(topojson.mesh(usTopo, usTopo.objects.states, (a, b) => a !== b))
+        .attr('fill', 'none').attr('stroke', '#fff').attr('stroke-width', 0.5).attr('d', path).style('pointer-events', 'none');
+
+    // Legend ramp
+    const bins = color.range().map(c => { const [a, b] = color.invertExtent(c); return { c, a, b }; });
+    $('mapRamp').innerHTML = `<span>${esc(m.label)}</span>` + bins.map(b =>
+        `<span style="display:inline-flex;flex-direction:column;align-items:center"><i style="display:block;width:34px;height:10px;background:${b.c}"></i><span style="font-size:10px">${m.fmt(b.a)}</span></span>`).join('');
+
+    const terr = states.filter(s => !FIPS[s.code]).map(s => ({ ...s, v: measureValue(s, ui.measure) }))
+        .sort((a, b) => (b.v ?? -1) - (a.v ?? -1));
+    $('territories').innerHTML = terr.length ? 'Not on map: ' + terr.map(t =>
+        `<a href="#" data-code="${esc(t.code)}">${esc(t.name)}</a> ${t.v === null ? 'n/a' : esc(m.fmt(t.v))}`).join(' &middot; ') : '';
+    $('territories').querySelectorAll('a').forEach(a => a.addEventListener('click', e => { e.preventDefault(); selectState(a.dataset.code); }));
+}
+
+function renderPlace() {
+    $('placeKicker').textContent = ui.state ? (FIPS[ui.state] || ui.state === 'DC' ? 'State' : 'State or territory') : 'Nation';
+    $('placeName').textContent = placeLabel();
+    $('clearState').style.display = ui.state ? 'inline-block' : 'none';
+}
+
+function renderStats(s) {
+    $('statsTitle').textContent = `Key Statistics, ${yearSpan()}, ${placeLabel()}`;
+    const stat = (k, v, cls = '', sub = '') => `<div class="stat"><div class="k">${k}</div><div class="v ${cls}">${v}</div>${sub ? `<div class="s">${sub}</div>` : ''}</div>`;
+    $('stats').innerHTML =
+        stat('Declarations', fmtInt(s.count), 'big') +
+        stat('FEMA aid to date', money(s.aid) || '$0', 'big', 'Household aid + Public Assistance + HMGP') +
+        stat('Major disasters', fmtInt(s.byType['Major Disaster'])) +
+        stat('Emergencies', fmtInt(s.byType['Emergency'])) +
+        stat('Requests denied', fmtInt(s.denied), 'deny') +
+        stat('Denial rate', s.rate === null ? 'n/a' : (s.rate * 100).toFixed(1) + '%', 'deny', `${fmtInt(s.denied)} of ${fmtInt(s.decided)} decided requests`) +
+        stat('Median days to decision', s.days === null ? 'n/a' : Math.round(s.days), '', 'From request to approval or denial') +
+        stat('Fire management declarations', fmtInt(s.byType['Fire Management']));
+}
+
+function renderYears(decl) {
+    $('yearTitle').textContent = `Declarations Over Time, ${placeLabel()}`;
+    $('yearLegend').innerHTML = TYPES.filter(t => !ui.type || ui.type === t)
+        .map(t => `<span><i style="background:${TYPE_COLORS[t]}"></i>${t}</span>`).join('');
+    const years = d3.range(ui.from, ui.to + 1);
+    const data = years.map(y => { const r = { year: y }; TYPES.forEach(t => r[t] = 0); return r; });
+    const idx = new Map(data.map(d => [d.year, d]));
+    decl.forEach(d => { const r = idx.get(d.year); if (r) r[d.declarationType]++; });
+    const series = d3.stack().keys(TYPES)(data);
+
+    const W = $('yearChart').clientWidth || 790, H = 260, M = { t: 18, r: 8, b: 24, l: 34 };
+    const x = d3.scaleBand().domain(years).range([M.l, W - M.r]).padding(0.15);
+    const y = d3.scaleLinear().domain([0, d3.max(data, d => TYPES.reduce((s, t) => s + d[t], 0)) || 1]).nice().range([H - M.b, M.t]);
+    const svg = d3.select('#yearChart').html('').append('svg').attr('width', W).attr('height', H);
+
+    // Administration bands
+    const bandG = svg.append('g');
+    ADMINS.slice().reverse().forEach((a, i, arr) => {
+        const startY = +a.start.slice(0, 4), next = arr[i + 1], endY = next ? +next.start.slice(0, 4) - 1 : ui.to;
+        const s = Math.max(startY, ui.from), e = Math.min(endY, ui.to);
+        if (s > e) return;
+        const x0 = x(s) - x.step() * x.padding() / 2, x1 = x(e) + x.bandwidth() + x.step() * x.padding() / 2;
+        if (i % 2 === 0) bandG.append('rect').attr('x', x0).attr('width', x1 - x0).attr('y', M.t).attr('height', H - M.b - M.t).attr('fill', '#f5f5f5');
+        if (x1 - x0 > 40) bandG.append('text').attr('x', (x0 + x1) / 2).attr('y', M.t - 5).attr('text-anchor', 'middle')
+            .attr('font-size', 10).attr('fill', '#888').text(a.name.replace(' (1st term)', ' I').replace(' (2nd term)', ' II'));
+    });
+
+    svg.append('g').attr('class', 'axis grid').attr('transform', `translate(${M.l},0)`)
+        .call(d3.axisLeft(y).tickValues(y.ticks(5).filter(Number.isInteger)).tickSize(-(W - M.l - M.r)).tickFormat(d3.format('d'))).call(g => g.select('.domain').remove());
+    svg.append('g').selectAll('g').data(series).join('g').attr('fill', s => TYPE_COLORS[s.key])
+        .selectAll('rect').data(s => s.map(v => ({ v, key: s.key }))).join('rect')
+        .attr('x', d => x(d.v.data.year)).attr('width', x.bandwidth())
+        .attr('y', d => y(d.v[1])).attr('height', d => y(d.v[0]) - y(d.v[1]))
+        .on('mousemove', (ev, d) => showTip(`<strong>${d.v.data.year}</strong><br>` +
+            TYPES.map(t => `${t}: ${d.v.data[t]}`).join('<br>'), ev))
+        .on('mouseleave', hideTip);
+    const every = Math.ceil(years.length / 14);
+    svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - M.b})`)
+        .call(d3.axisBottom(x).tickValues(years.filter((y, i) => i % every === 0)).tickSizeOuter(0));
+}
+
+function renderAdmins(decl, den) {
+    $('adminTitle').textContent = `Approvals and Denials by Administration, ${placeLabel()}`;
+    const rows = ADMINS.map(a => {
+        const ap = decl.filter(d => d.requested && d.admin === a.name), dn = den.filter(d => d.admin === a.name);
+        const n = ap.length + dn.length;
+        return { name: a.name, ap: ap.length, dn: dn.length, n, rate: n ? dn.length / n : null,
+                 days: median(ap.map(d => d.days).concat(dn.map(d => d.days))) };
+    }).filter(r => r.n > 0);
+    const maxRate = d3.max(rows, r => r.rate) || 1;
+    $('adminTable').innerHTML = `<tr><th>Administration</th><th class="num">Approved</th><th class="num">Denied</th><th>Denial rate</th><th class="num"></th><th class="num">Median days</th></tr>` +
+        rows.map(r => `<tr><td class="name">${esc(r.name)}</td><td class="num soft">${fmtInt(r.ap)}</td><td class="num soft">${fmtInt(r.dn)}</td>
+            <td class="barcell"><div class="bar"><span class="deny" style="width:${(100 * r.rate / maxRate).toFixed(1)}%"></span></div></td>
+            <td class="num">${(r.rate * 100).toFixed(1)}%</td><td class="num">${r.days === null ? 'n/a' : Math.round(r.days)}</td></tr>`).join('');
+}
+
+function renderSwarms(states) {
+    $('swarmTitle').textContent = `Performance Across States, ${yearSpan()}`;
+    const pts = states.filter(s => s.decided >= MEASURES.rate.minDecided);
+    swarm('#swarmRate', pts, d => d.rate, v => Math.round(v * 100) + '%', DENY);
+    swarm('#swarmDays', pts.filter(p => p.days !== null), d => d.days, v => Math.round(v), ACCENT);
+}
+function swarm(sel, pts, val, fmt, color) {
+    const el = document.querySelector(sel);
+    const W = el.clientWidth || 380, H = 150, M = { l: 6, r: 10, b: 30 }, R = 4.5;
+    const x = d3.scaleLinear().domain([0, d3.max(pts, val) || 1]).nice().range([M.l, W - M.r]);
+    const nodes = pts.map(p => ({ p, x: x(val(p)), y: (H - M.b) / 2 }));
+    const sim = d3.forceSimulation(nodes).force('x', d3.forceX(d => x(val(d.p))).strength(1))
+        .force('y', d3.forceY((H - M.b) / 2)).force('c', d3.forceCollide(R + 0.6)).stop();
+    for (let i = 0; i < 160; i++) sim.tick();
+    const svg = d3.select(sel).html('').append('svg').attr('width', W).attr('height', H);
+    svg.append('g').attr('class', 'axis grid').attr('transform', `translate(0,${H - M.b})`)
+        .call(d3.axisBottom(x).ticks(5).tickSize(-(H - M.b)).tickFormat(fmt)).call(g => g.select('.domain').remove());
+    svg.selectAll('circle').data(nodes).join('circle')
+        .attr('cx', d => d.x).attr('cy', d => d.y).attr('r', d => d.p.code === ui.state ? R + 2 : R)
+        .attr('fill', d => d.p.code === ui.state ? '#111' : color).attr('fill-opacity', d => !ui.state || d.p.code === ui.state ? 0.85 : 0.35)
+        .style('cursor', 'pointer')
+        .on('mousemove', (ev, d) => showTip(`<strong>${esc(d.p.name)}</strong><br>Denial rate: ${(d.p.rate * 100).toFixed(1)}%<br>Median days: ${d.p.days === null ? 'n/a' : Math.round(d.p.days)}<br>${fmtInt(d.p.decided)} decided requests`, ev))
+        .on('mouseleave', hideTip)
+        .on('click', (ev, d) => { hideTip(); selectState(d.p.code); });
+    // Label the extremes, as reference points
+    const lo = d3.least(nodes, d => val(d.p)), hi = d3.greatest(nodes, d => val(d.p));
+    [lo, hi].filter(Boolean).forEach(n => svg.append('text').attr('x', n.x).attr('y', H - 4).attr('text-anchor', 'middle')
+        .attr('font-size', 10).attr('fill', '#555').text(n.p.code));
+}
+
+function renderIncidents(decl) {
+    $('incidentTitle').textContent = `Declarations by Incident Type, ${yearSpan()}, ${placeLabel()}`;
+    const counts = d3.rollups(decl, v => v.length, d => d.incidentType || 'Unknown').sort((a, b) => b[1] - a[1]).slice(0, 10);
+    const max = d3.max(counts, c => c[1]) || 1;
+    $('incidentTable').innerHTML = counts.map((c, i) => `<tr><td class="rank">${i + 1}</td><td class="name">${esc(c[0])}</td>
+        <td class="barcell"><div class="bar"><span style="width:${(100 * c[1] / max).toFixed(1)}%"></span></div></td>
+        <td class="num">${fmtInt(c[1])}</td></tr>`).join('') || '<tr><td class="small">No declarations in this selection.</td></tr>';
+}
+
+const LIST_COLS = [
+    { k: 'disasterNumber', l: 'No.' }, { k: 'declarationDate', l: 'Declared' }, { k: 'stateCode', l: 'State' },
+    { k: 'disasterName', l: 'Name' }, { k: 'incidentType', l: 'Incident' },
+    { k: 'days', l: 'Days', num: true }, { k: 'ihp', l: 'Household aid', num: true },
+    { k: 'pa', l: 'Public Asst.', num: true }, { k: 'hmgp', l: 'HMGP', num: true },
+];
+function renderList() {
+    $('listTitle').textContent = `Disasters, ${yearSpan()}, ${placeLabel()}`;
+    const q = $('listSearch').value.trim().toLowerCase();
+    let rows = forState(inScope().decl, ui.state).filter(d => !q || String(d.disasterNumber).includes(q) || (d.disasterName || '').toLowerCase().includes(q));
+    const k = ui.sortKey, dir = ui.sortDir;
+    rows.sort((a, b) => { const x = a[k], y = b[k]; if (x === y) return 0; if (x == null) return 1; if (y == null) return -1; return (x > y ? 1 : -1) * dir; });
+    const LIMIT = 400;
+    $('listNote').textContent = `${fmtInt(rows.length)} disasters` + (rows.length > LIMIT ? `; showing the first ${LIMIT}. Narrow the years or filter to see others.` : '.');
+    $('list').innerHTML = `<thead><tr>${LIST_COLS.map(c => `<th class="${c.num ? 'num' : ''}" data-k="${c.k}">${c.l}${c.k === k ? ` <span class="arrow">${dir > 0 ? '&#9650;' : '&#9660;'}</span>` : ''}</th>`).join('')}</tr></thead><tbody>` +
+        rows.slice(0, LIMIT).map(d => `<tr>
+            <td><a href="${esc(d.disasterPageUrl || 'https://www.fema.gov/disaster/' + d.disasterNumber)}" target="_blank">${d.disasterNumber}</a></td>
+            <td class="nw">${(d.declarationDate || '').slice(0, 10)}</td><td>${esc(d.stateCode)}</td>
+            <td>${esc(titleCase(d.disasterName))}<span class="typ">${esc(d.declarationType)}</span></td>
+            <td>${esc(d.incidentType)}</td><td class="num">${d.days ?? ''}</td>
+            <td class="num">${money(d.ihp)}</td><td class="num">${money(d.pa)}</td><td class="num">${money(d.hmgp)}</td></tr>`).join('') + '</tbody>';
+    $('list').querySelectorAll('th').forEach(th => th.addEventListener('click', () => {
+        ui.sortDir = th.dataset.k === ui.sortKey ? -ui.sortDir : -1; ui.sortKey = th.dataset.k; renderList();
+    }));
+}
+
+/* ============================== interaction ============================== */
+function selectState(code) {
+    ui.state = code === ui.state ? '' : (code || '');
+    $('search').value = ui.state ? stateNames.get(ui.state) : '';
+    render();
+    if (ui.state) document.querySelector('.place-head').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+function setPills(container, attr, value) {
+    container.querySelectorAll('.pill').forEach(p => p.classList.toggle('on', p.dataset[attr] === value));
+}
+function setup() {
+    const maxYear = d3.max(declarations, d => d.year), minYear = d3.min(declarations, d => d.year);
+    ui.to = maxYear;
+    for (let y = minYear; y <= maxYear; y++) { $('fromYear').add(new Option(y, y)); $('toYear').add(new Option(y, y)); }
+    $('fromYear').value = ui.from; $('toYear').value = ui.to;
+    const onYears = () => {
+        let f = +$('fromYear').value, t = +$('toYear').value;
+        if (f > t) [f, t] = [t, f];
+        ui.from = f; ui.to = t; render();
+    };
+    $('fromYear').addEventListener('change', onYears);
+    $('toYear').addEventListener('change', onYears);
+
+    $('typePills').querySelectorAll('.pill').forEach(p => p.addEventListener('click', () => {
+        ui.type = p.dataset.type; setPills($('typePills'), 'type', ui.type); render();
+    }));
+    $('measurePills').querySelectorAll('.pill').forEach(p => p.addEventListener('click', () => {
+        ui.measure = p.dataset.m; setPills($('measurePills'), 'm', ui.measure); render();
+    }));
+    $('showAll').addEventListener('click', () => { ui.showAll = !ui.showAll; render(); });
+    $('clearState').addEventListener('click', () => selectState(''));
+
+    const byName = new Map([...stateNames].map(([c, n]) => [n.toLowerCase(), c]));
+    $('stateList').innerHTML = [...stateNames.values()].sort().map(n => `<option value="${esc(n)}">`).join('');
+    $('search').addEventListener('change', () => {
+        const v = $('search').value.trim().toLowerCase();
+        const code = byName.get(v) || (stateNames.has(v.toUpperCase()) ? v.toUpperCase() : '');
+        if (code) { ui.state = ''; selectState(code); } else if (!v) selectState('');
+    });
+    $('listSearch').addEventListener('input', renderList);
+
+    let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(render, 200); });
+}
+
+// Theme pills (top-level sections)
+document.querySelectorAll('.themes .theme').forEach(p => p.addEventListener('click', () => {
+    document.querySelectorAll('.themes .theme').forEach(t => t.classList.toggle('on', t === p));
+    document.querySelectorAll('.panel').forEach(el => el.classList.toggle('on', el.id === 'panel-' + p.dataset.panel));
+    history.replaceState(null, '', '#' + p.dataset.panel);
+    if (p.dataset.panel === 'declarations' && declarations.length) render();   // redraw at the visible width
+}));
+const startPanel = location.hash.slice(1);
+if (startPanel && $('panel-' + startPanel)) document.querySelector(`.themes .theme[data-panel="${startPanel}"]`).click();
+
+load().then(() => {
+    $('loading').style.display = 'none';
+    $('content').style.display = 'block';
+    setup();
+    render();
+}).catch(err => {
+    $('loading').style.display = 'none';
+    $('error').style.display = 'block';
+    $('error').textContent = 'Could not load data from OpenFEMA (' + err.message + '). Please try again later.';
+});
+})();
+</script>
+</body>
+</html>
