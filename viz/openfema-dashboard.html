@@ -147,6 +147,25 @@ svg { display: block; overflow: visible; }
 .soon-panel h2 { font-size: 22px; font-weight: 700; margin: 0 0 6px; color: #888; }
 .soon-panel li { margin-bottom: 4px; }
 
+/* Featured section: 2nd Trump administration */
+.feature-kicker { font-size: 11px; text-transform: uppercase; letter-spacing: 0.6px; color: var(--deny); font-weight: 700; }
+.feature h2 { font-size: 24px; font-weight: 700; margin: 2px 0 6px; line-height: 1.25; }
+.feature .lede { font-size: 14px; color: var(--ink-soft); margin: 0 0 14px; }
+.fstats { display: grid; grid-template-columns: repeat(3, 1fr); column-gap: 24px; }
+.fstat { border-top: 2px solid var(--ink); padding: 8px 0 14px; }
+.fstat .k { font-size: 12px; font-weight: 500; }
+.fstat .v { font-size: 34px; font-weight: 700; line-height: 1.15; }
+.fstat .v.deny { color: var(--deny); }
+.fstat .v.ok { color: var(--accent); }
+.fstat .cmp { font-size: 12px; color: var(--ink-soft); margin-top: 2px; }
+.fstat .cmp b { color: var(--ink); font-weight: 700; }
+.explore-head { border-top: 3px double var(--rule); margin-top: 40px; padding-top: 14px; }
+.explore-head h2 { font-size: 20px; margin: 0 0 4px; }
+.outcome { font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 2px; white-space: nowrap; }
+.outcome.ap { color: var(--accent); background: var(--accent-light); }
+.outcome.dn { color: #fff; background: var(--deny); }
+@media (max-width: 640px) { .fstats { grid-template-columns: 1fr 1fr; } .fstat .v { font-size: 26px; } }
+
 .panel { display: none; }
 .panel.on { display: block; }
 
@@ -171,8 +190,8 @@ svg { display: block; overflow: visible; }
     <p class="intro">
         This page pulls live data from <a href="https://www.fema.gov/about/openfema/data-sets" target="_blank">OpenFEMA</a>,
         the Federal Emergency Management Agency's public data service, and organizes it by FEMA program.
-        Start with disaster declarations: how many were approved and denied, how long decisions took,
-        and how much FEMA aid followed. Select a state in the ranking or on the map to see its numbers.
+        It opens with presidential disaster declarations under the second Trump administration, then lets you explore
+        every declaration since 1953: approvals, denials, how long decisions took, and how much FEMA aid followed.
     </p>
 
     <nav class="themes" role="tablist">
@@ -185,6 +204,44 @@ svg { display: block; overflow: visible; }
 
     <!-- ================= DISASTER DECLARATIONS ================= -->
     <div class="panel on" id="panel-declarations">
+        <div id="loading" class="loading">Loading declarations from OpenFEMA&hellip;</div>
+        <div id="error" class="error" style="display:none"></div>
+
+        <!-- Featured: 2nd Trump administration -->
+        <div class="feature" id="feature" style="display:none">
+            <div class="feature-kicker">Since January 20, 2025</div>
+            <h2>Major Disaster Requests Under the Second Trump Administration</h2>
+            <p class="lede" id="featureLede"></p>
+            <div class="fstats" id="featureStats"></div>
+
+            <div class="block" style="margin-top:18px">
+                <h3>Decisions by Month</h3>
+                <div class="sub">Major disaster requests approved and denied, by month of the decision.</div>
+                <div class="legend"><span><i style="background:#003366"></i>Approved</span><span><i style="background:#b3261e"></i>Denied</span></div>
+                <div id="featureMonths"></div>
+            </div>
+
+            <div class="block">
+                <h3>Days From Request to Decision</h3>
+                <div class="sub">Each dot is one request decided since January 20, 2025. The line marks the median.</div>
+                <div id="featureDays"></div>
+            </div>
+
+            <div class="block">
+                <h3>Latest Decisions</h3>
+                <div class="sub">Most recent major disaster decisions published by FEMA.</div>
+                <table class="bartable" id="featureRecent"></table>
+                <button class="pill" id="featureMore" style="margin-top:8px">Show all</button>
+            </div>
+
+            <p class="note">FEMA publishes a request only after a final decision, so pending requests and requests under appeal do not appear, and recent denials can take weeks to be added.
+            Approvals for Tribal Nations appear under the state. Comparisons use major disaster requests decided under each administration; &ldquo;2001&ndash;2024&rdquo; covers the Bush, Obama, first Trump and Biden administrations.</p>
+        </div>
+
+        <div class="explore-head" id="exploreHead" style="display:none">
+            <h2>Explore All Declarations</h2>
+            <p class="intro" style="margin:0">Choose years and a declaration type. Everything below updates.</p>
+        </div>
         <div class="row-controls">
             From <select id="fromYear"></select> to <select id="toYear"></select>
         </div>
@@ -195,9 +252,6 @@ svg { display: block; overflow: visible; }
             <button class="pill" data-type="Emergency">Emergencies</button>
             <button class="pill" data-type="Fire Management">Fire management</button>
         </div>
-
-        <div id="loading" class="loading">Loading declarations from OpenFEMA&hellip;</div>
-        <div id="error" class="error" style="display:none"></div>
 
         <div id="content" style="display:none">
 
@@ -450,7 +504,7 @@ async function load() {
     denials = den.filter(d => d.currentRequestStatus === 'Turndown').map(d => ({
         stateCode: d.stateAbbreviation, stateName: d.state, declarationType: d.declarationRequestType,
         incidentTypes: (d.requestedIncidentTypes || '').split(',').map(s => s.trim()),
-        name: d.incidentName, year: yearOf(d.requestStatusDate),
+        name: d.incidentName, date: d.requestStatusDate, year: yearOf(d.requestStatusDate),
         days: daysBetween(d.declarationRequestDate, d.requestStatusDate),
         admin: adminFor(d.requestStatusDate),
     })).filter(d => d.year >= 1953);
@@ -697,6 +751,122 @@ function renderList() {
     }));
 }
 
+/* ============================== featured section ============================== */
+const T2_START = '2025-01-20', BASE_START = '2001-01-20';
+let featureShowAll = false;
+function featureData() {
+    const ap = declarations.filter(d => d.declarationType === 'Major Disaster')
+        .map(d => ({ outcome: 'Approved', date: d.declarationDate, state: d.stateName, code: d.stateCode,
+                     name: titleCase(d.disasterName), incident: d.incidentType, days: d.days, url: d.disasterPageUrl, num: d.disasterNumber }));
+    const dn = denials.filter(d => d.declarationType === 'Major Disaster')
+        .map(d => ({ outcome: 'Denied', date: d.date, state: d.stateName, code: d.stateCode,
+                     name: cleanDenialName(d.name, d.stateCode), incident: d.incidentTypes.filter(Boolean).join(', '), days: d.days }));
+    return ap.concat(dn).filter(r => r.date);
+}
+// Denial names are free text such as "ID-ROCKSLIDES-02-11-2000" or "R5 MN JULY 2026 FLOODING".
+// Drop the FEMA region tag, the state abbreviation and trailing dates; keep the words.
+function cleanDenialName(s, code) {
+    let t = String(s || '').trim()
+        .replace(/^R\d{1,2}\b[\s:-]*/i, '')
+        .replace(new RegExp('^' + (code || 'XX') + '\\b[\\s:-]*', 'i'), '')
+        .replace(/-\d{1,2}-\d{1,2}-\d{2,4}$/, '').replace(/-/g, ' ').replace(/\s+/g, ' ');
+    t = titleCase(t).replace(/\b(Ia|Pa|Hm|Jpda|Mdd|Ihp|Dr|Em)\b/g, w => w.toUpperCase());
+    return t || titleCase(s);
+}
+function period(rows, start, end) { return rows.filter(r => r.date.slice(0, 10) >= start && (!end || r.date.slice(0, 10) < end)); }
+function periodStats(rows) {
+    const ap = rows.filter(r => r.outcome === 'Approved').length, dn = rows.length - ap;
+    const days = rows.map(r => r.days).filter(v => v !== null);
+    return { ap, dn, n: rows.length, rate: rows.length ? dn / rows.length : null,
+             med: median(days), avg: days.length ? d3.mean(days) : null,
+             medAp: median(rows.filter(r => r.outcome === 'Approved').map(r => r.days)),
+             medDn: median(rows.filter(r => r.outcome === 'Denied').map(r => r.days)) };
+}
+function renderFeature() {
+    const all = featureData();
+    const t2 = period(all, T2_START), biden = period(all, '2021-01-20', T2_START), base = period(all, BASE_START, T2_START);
+    const a = periodStats(t2), b = periodStats(biden), h = periodStats(base);
+    // Per-year pace, so a partial term can be compared with full terms.
+    const yrs = (start, end) => (new Date(end) - new Date(start)) / (365.25 * 86400000);
+    const latest = d3.max(all, r => r.date).slice(0, 10);
+    const t2Years = yrs(T2_START, latest);
+    const pct = v => v === null ? 'n/a' : (v * 100).toFixed(1) + '%';
+    const num = v => v === null ? 'n/a' : Math.round(v);
+    const fmtDay = iso => new Date(iso + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+
+    $('featureLede').textContent = `Since January 20, 2025, FEMA has published ${fmtInt(a.n)} decisions on governors' and tribal leaders' requests for a major disaster declaration: ` +
+        `${fmtInt(a.ap)} approved and ${fmtInt(a.dn)} denied. Latest decision in the data: ${fmtDay(latest)}.`;
+    const card = (k, v, cls, cmp) => `<div class="fstat"><div class="k">${k}</div><div class="v ${cls}">${v}</div><div class="cmp">${cmp}</div></div>`;
+    $('featureStats').innerHTML =
+        card('Denial rate', pct(a.rate), 'deny', `Biden <b>${pct(b.rate)}</b> &middot; 2001&ndash;2024 <b>${pct(h.rate)}</b>`) +
+        card('Median days to decision', num(a.med), '', `Biden <b>${num(b.med)}</b> &middot; 2001&ndash;2024 <b>${num(h.med)}</b>`) +
+        card('Average days to decision', num(a.avg), '', `Biden <b>${num(b.avg)}</b> &middot; 2001&ndash;2024 <b>${num(h.avg)}</b>`) +
+        card('Requests approved', fmtInt(a.ap), 'ok', `${(a.ap / t2Years).toFixed(0)} per year; Biden <b>${(b.ap / 4).toFixed(0)}</b> per year`) +
+        card('Requests denied', fmtInt(a.dn), 'deny', `${(a.dn / t2Years).toFixed(0)} per year; Biden <b>${(b.dn / 4).toFixed(0)}</b> per year`) +
+        card('Median days, denials', num(a.medDn), '', `Approvals <b>${num(a.medAp)}</b> &middot; 2001&ndash;2024 denials <b>${num(h.medDn)}</b>`);
+
+    featureMonths(t2, latest);
+    featureDays(t2, a.med);
+    featureRecent(t2);
+}
+function featureMonths(rows, latest) {
+    const months = d3.timeMonths(new Date(T2_START.slice(0, 7) + '-01T00:00:00'), d3.timeMonth.offset(new Date(latest.slice(0, 7) + '-01T00:00:00'), 1));
+    const key = d => d.slice(0, 7), fmtKey = d3.timeFormat('%Y-%m');
+    const data = months.map(m => { const k = fmtKey(m); const r = rows.filter(x => key(x.date) === k);
+        return { m, k, Approved: r.filter(x => x.outcome === 'Approved').length, Denied: r.filter(x => x.outcome === 'Denied').length }; });
+    const W = $('featureMonths').clientWidth || 790, H = 220, M = { t: 10, r: 8, b: 24, l: 30 };
+    const x = d3.scaleBand().domain(data.map(d => d.k)).range([M.l, W - M.r]).padding(0.18);
+    const y = d3.scaleLinear().domain([0, d3.max(data, d => d.Approved + d.Denied) || 1]).nice().range([H - M.b, M.t]);
+    const svg = d3.select('#featureMonths').html('').append('svg').attr('width', W).attr('height', H);
+    svg.append('g').attr('class', 'axis grid').attr('transform', `translate(${M.l},0)`)
+        .call(d3.axisLeft(y).tickValues(y.ticks(5).filter(Number.isInteger)).tickSize(-(W - M.l - M.r)).tickFormat(d3.format('d'))).call(g => g.select('.domain').remove());
+    const series = d3.stack().keys(['Approved', 'Denied'])(data);
+    svg.append('g').selectAll('g').data(series).join('g').attr('fill', s => s.key === 'Approved' ? ACCENT : DENY)
+        .selectAll('rect').data(s => s).join('rect')
+        .attr('x', d => x(d.data.k)).attr('width', x.bandwidth()).attr('y', d => y(d[1])).attr('height', d => y(d[0]) - y(d[1]))
+        .on('mousemove', (ev, d) => showTip(`<strong>${d3.timeFormat('%B %Y')(d.data.m)}</strong><br>Approved: ${d.data.Approved}<br>Denied: ${d.data.Denied}`, ev))
+        .on('mouseleave', hideTip);
+    const every = Math.ceil(data.length / 12);
+    svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${H - M.b})`)
+        .call(d3.axisBottom(x).tickValues(data.filter((d, i) => i % every === 0).map(d => d.k))
+            .tickFormat(k => d3.timeFormat(k.endsWith('-01') ? "%b '%y" : '%b')(new Date(k + '-01T00:00:00'))).tickSizeOuter(0));
+}
+function featureDays(rows, med) {
+    const pts = rows.filter(r => r.days !== null);
+    const W = $('featureDays').clientWidth || 790, rowH = 70, M = { l: 70, r: 12, t: 6, b: 26 }, R = 4;
+    const H = M.t + rowH * 2 + M.b;
+    const x = d3.scaleLinear().domain([0, d3.max(pts, r => r.days) || 1]).nice().range([M.l, W - M.r]);
+    const rowY = { Approved: M.t + rowH / 2, Denied: M.t + rowH * 1.5 };
+    const nodes = pts.map(p => ({ p, x: x(p.days), y: rowY[p.outcome] }));
+    const sim = d3.forceSimulation(nodes).force('x', d3.forceX(d => x(d.p.days)).strength(1))
+        .force('y', d3.forceY(d => rowY[d.p.outcome]).strength(0.08)).force('c', d3.forceCollide(R + 0.5)).stop();
+    for (let i = 0; i < 200; i++) sim.tick();
+    const svg = d3.select('#featureDays').html('').append('svg').attr('width', W).attr('height', H);
+    svg.append('g').attr('class', 'axis grid').attr('transform', `translate(0,${H - M.b})`)
+        .call(d3.axisBottom(x).ticks(8).tickSize(-(H - M.b - M.t))).call(g => g.select('.domain').remove());
+    Object.entries(rowY).forEach(([k, y]) => svg.append('text').attr('x', 0).attr('y', y + 4).attr('font-size', 12)
+        .attr('fill', k === 'Denied' ? DENY : ACCENT).attr('font-weight', 700).text(k));
+    svg.append('text').attr('x', W - M.r).attr('y', H - 2).attr('text-anchor', 'end').attr('font-size', 11).attr('fill', '#555').text('days');
+    if (med !== null) {
+        svg.append('line').attr('x1', x(med)).attr('x2', x(med)).attr('y1', M.t).attr('y2', H - M.b).attr('stroke', '#111').attr('stroke-dasharray', '3,3');
+        svg.append('text').attr('x', x(med) + 4).attr('y', M.t + 10).attr('font-size', 11).attr('fill', '#111').text(`median ${Math.round(med)}`);
+    }
+    svg.selectAll('circle').data(nodes).join('circle').attr('cx', d => d.x).attr('cy', d => d.y).attr('r', R)
+        .attr('fill', d => d.p.outcome === 'Denied' ? DENY : ACCENT).attr('fill-opacity', 0.8)
+        .on('mousemove', (ev, d) => showTip(`<strong>${esc(d.p.state)}</strong><br>${esc(d.p.name)}<br>${d.p.outcome} ${d.p.date.slice(0, 10)}<br>${d.p.days} days`, ev))
+        .on('mouseleave', hideTip);
+}
+function featureRecent(rows) {
+    const sorted = rows.slice().sort((a, b) => b.date.localeCompare(a.date));
+    const shown = featureShowAll ? sorted : sorted.slice(0, 12);
+    $('featureMore').textContent = featureShowAll ? 'Show latest 12' : `Show all ${sorted.length}`;
+    $('featureRecent').innerHTML = `<tr><th>Decided</th><th>State</th><th>Incident</th><th>Outcome</th><th class="num">Days</th></tr>` +
+        shown.map(r => `<tr><td class="name" style="white-space:nowrap">${r.date.slice(0, 10)}</td><td>${esc(r.state)}</td>
+            <td>${r.url ? `<a href="${esc(r.url)}" target="_blank">${esc(r.name)}</a>` : esc(r.name)}</td>
+            <td><span class="outcome ${r.outcome === 'Denied' ? 'dn' : 'ap'}">${r.outcome}</span></td>
+            <td class="num">${r.days ?? ''}</td></tr>`).join('');
+}
+
 /* ============================== interaction ============================== */
 function selectState(code) {
     ui.state = code === ui.state ? '' : (code || '');
@@ -738,7 +908,8 @@ function setup() {
     });
     $('listSearch').addEventListener('input', renderList);
 
-    let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(render, 200); });
+    $('featureMore').addEventListener('click', () => { featureShowAll = !featureShowAll; featureRecent(period(featureData(), T2_START)); });
+    let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { renderFeature(); render(); }, 200); });
 }
 
 // Theme pills (top-level sections)
@@ -746,15 +917,18 @@ document.querySelectorAll('.themes .theme').forEach(p => p.addEventListener('cli
     document.querySelectorAll('.themes .theme').forEach(t => t.classList.toggle('on', t === p));
     document.querySelectorAll('.panel').forEach(el => el.classList.toggle('on', el.id === 'panel-' + p.dataset.panel));
     history.replaceState(null, '', '#' + p.dataset.panel);
-    if (p.dataset.panel === 'declarations' && declarations.length) render();   // redraw at the visible width
+    if (p.dataset.panel === 'declarations' && declarations.length) { renderFeature(); render(); }   // redraw at the visible width
 }));
 const startPanel = location.hash.slice(1);
 if (startPanel && $('panel-' + startPanel)) document.querySelector(`.themes .theme[data-panel="${startPanel}"]`).click();
 
 load().then(() => {
     $('loading').style.display = 'none';
+    $('feature').style.display = 'block';
+    $('exploreHead').style.display = 'block';
     $('content').style.display = 'block';
     setup();
+    renderFeature();
     render();
 }).catch(err => {
     $('loading').style.display = 'none';
