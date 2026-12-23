@@ -1096,7 +1096,7 @@ h1 .beta { font-family: "Public Sans", sans-serif; font-size: 13px; font-weight:
                 <dt>Claims paid</dt><dd>Money the NFIP paid to policyholders for flood damage to buildings and contents, plus increased cost of compliance (help bringing a damaged building up to code, for example by elevating it).</dd>
                 <dt>High-risk zone (SFHA)</dt><dd>The Special Flood Hazard Area: land FEMA maps as having at least a 1% chance of flooding in a year (the &ldquo;100-year floodplain&rdquo;). Owners there with a federally backed mortgage must carry flood insurance.</dd>
                 <dt>Share of homes insured</dt><dd>FEMA's &ldquo;penetration rate&rdquo;: residential policies in force divided by the number of residential buildings, for the whole county and for the part inside the high-risk zone.</dd>
-                <dt>Repetitive flood loss properties</dt><dd>Properties with more than one NFIP claim. &ldquo;Repetitive loss&rdquo; means two claims over $1,000 within 10 years; &ldquo;severe repetitive loss&rdquo; generally means four or more claims over $5,000 each, or two or more that together exceed the building's value.</dd>
+                <dt>Repetitive flood loss properties</dt><dd>Properties FEMA flags as repetitive loss or severe repetitive loss. &ldquo;Repetitive loss&rdquo; means two claims over $1,000 within 10 years; &ldquo;severe repetitive loss&rdquo; generally means four or more claims over $5,000 each, or two or more that together exceed the building's value.</dd>
                 <dt>Risk Rating 2.0</dt><dd>FEMA's pricing method since October 2021 (April 2022 for existing policyholders), which sets premiums by each building's flood risk instead of by flood zone alone.</dd>
                 <dt>Community Rating System (CRS)</dt><dd>A voluntary program that discounts premiums by 5% to 45% in communities that go beyond FEMA's minimum floodplain rules.</dd>
                 <dt>Write Your Own</dt><dd>Private insurers that sell and service NFIP policies for a fee; the federal government keeps the risk.</dd>
@@ -3097,7 +3097,7 @@ const DL = {
         return { county: r.label, fips: r.fips.startsWith('X') ? '' : r.fips, state: r.state, homes_insured_share: p && p.structures ? Math.round(1e4 * p.inForce / p.structures) / 1e4 : '', high_risk_homes_insured_share: p && p.structuresSfha ? Math.round(1e4 * p.inForceSfha / p.structuresSfha) / 1e4 : '',
             residential_policies: p ? p.inForce : '', residential_buildings: p ? p.structures : '', [`policies_in_force_${NF.snaps[NF.snaps.length - 1] || ''}`]: last ? last.n : '',
             [`claims_${nf.from}_${nf.to}`]: d3.sum([...r.claims].filter(([y]) => y >= nf.from && y <= nf.to), ([, v]) => v.n), [`claims_paid_${nf.from}_${nf.to}_${nf.adj ? CPI_BASE + '_dollars' : 'nominal'}`]: Math.round(d3.sum([...r.claims].filter(([y]) => y >= nf.from && y <= nf.to), ([y, v]) => v.d * nfAdjF(y))),
-            repetitive_flood_loss_properties: r.ml ? r.ml.props : 0, severe_repetitive_loss: r.ml ? r.ml.srl : 0, mitigated: r.ml ? r.ml.mitigated : 0 }; })],
+            repetitive_flood_loss_properties: r.ml ? r.ml.rl : 0, severe_repetitive_loss: r.ml ? r.ml.srl : 0, mitigated: r.ml ? r.ml.rlMitigated : 0 }; })],
     nfevents: () => ['nfip-costliest-flood-events', nfEventsAdj(true).map(e => ({ event: e.name, began: e.date, claims: e.n, paid_nominal: e.dNom, [`paid_${CPI_BASE}_dollars`]: Math.round(e.d) }))],
     hmmap: () => ['mitigation-money-by-state-' + `FY${hmMap.from}-FY${hmMap.to}`, hmMapRows().map(r => ({ state: r.name, state_code: r.code, fiscal_years: `${hmMap.from}-${hmMap.to}`,
         dollars: hmAdj ? `${CPI_BASE} dollars` : 'nominal', committed_net: Math.round(r.committed), paid_out: Math.round(r.paid), population_2020: r.pop ?? '',
@@ -3187,7 +3187,7 @@ function nfPrep(S) {
     const c = new Map();
     const get = k => { if (!c.has(k)) c.set(k, { fips: k, state: nfStateOf(k), name: names.get(k) || null, pen: null, ml: null, claims: new Map(), pol: [] }); return c.get(k); };
     S.penetration.forEach(p => { const r = get(p.fips); r.pen = p; if (!r.name) r.name = p.county; });
-    Object.entries(S.multipleLoss).forEach(([k, v]) => { get(k).ml = { props: v[0], rl: v[1], srl: v[2], mitigated: v[3], insured: v[4] }; });
+    Object.entries(S.multipleLoss).forEach(([k, v]) => { get(k).ml = { props: v[0], rl: v[1], srl: v[2], mitigated: v[3], insured: v[4], rlMitigated: v[5], rlInsured: v[6] }; });
     Object.entries(S.claims).forEach(([k, rows]) => { const r = get(k); rows.forEach(([y, n, paidN, d]) => r.claims.set(y, { n, paidN, d })); });
     Object.entries(S.policies).forEach(([k, rows]) => { const r = get(k); rows.forEach(([i, n, cov, prem]) => { r.pol[i] = { n, cov, prem }; }); });
     c.forEach(r => { const st = stateNames.get(r.state) || r.state; r.label = r.fips.startsWith('X') ? `County not recorded, ${st}` : (r.name ? fsCountyLabel(r.fips, r.name, r.state) : `County ${r.fips}, ${st}`); });
@@ -3314,7 +3314,7 @@ const NF_MEASURES = {
     claims: { label: 'Claims paid', title: 'Flood Insurance Claims Paid', fmt: v => money(v) || '$0', agg: rows => nfSum(rows, r => { let s = 0, any = false; r.claims.forEach((v, y) => { if (y >= nf.from && y <= nf.to) { s += v.d * nfAdjF(y); any = true; } }); return any ? s : null; }) },
     shift: { label: 'Change in policies', title: 'Change in Flood Insurance Policies', shift: true, fmt: v => (v > 0 ? '+' : v < 0 ? '\u2212' : '') + Math.round(Math.abs(v) * 100) + '%',
         agg: rows => { const a = nfSum(rows, r => r.pol[nf.s0] ? r.pol[nf.s0].n : null) || 0, b = nfSum(rows, r => r.pol[nf.s1] ? r.pol[nf.s1].n : null) || 0; return Math.max(a, b) >= NF_SHIFT_MIN ? (a ? (b - a) / a : 1) : null; } },
-    ml: { label: 'Repetitive flood loss properties', title: 'Repetitive Flood Loss Properties', fmt: v => fmtInt(v), agg: rows => nfSum(rows, r => r.ml ? r.ml.props : null) },
+    ml: { label: 'Repetitive flood loss properties', title: 'Repetitive Flood Loss Properties', fmt: v => fmtInt(v), agg: rows => nfSum(rows, r => r.ml ? r.ml.rl : null) },
 };
 Object.values(NF_MEASURES).forEach(m => { m.val = r => m.agg([r]); });
 const nfMeasureSpan = () => nf.measure === 'claims' ? `, ${nf.from}\u2013${nf.to}` : nf.measure === 'shift' && NF.snaps.length ? `, ${NF.snaps[nf.s0].slice(0, 4)}\u2013${NF.snaps[nf.s1].slice(0, 4)}` : '';
@@ -3342,7 +3342,7 @@ const nfMeasureSub = () => ({
     policies: `Policies in force on ${NF.snaps.length ? nfSnapLabel(NF.snaps[NF.snaps.length - 1]) : 'the latest date'}, by the Census tract of the insured property.`,
     claims: `Claims paid for floods from ${nf.from} to ${nf.to}, ${nf.adj ? CPI_BASE + ' dollars' : 'not adjusted for inflation'}.`,
     shift: `Percent change in policies in force from ${NF.snaps[nf.s0] ? nfSnapLabel(NF.snaps[nf.s0]) : ''} to ${NF.snaps[nf.s1] ? nfSnapLabel(NF.snaps[nf.s1]) : ''}. Blue areas indicate places where policies grew, and orange where they fell; longer arrows mean bigger changes. Places with fewer than ${NF_SHIFT_MIN} policies at both dates are not indicated.`,
-    ml: 'Properties with more than one NFIP claim, as FEMA currently counts them, including those since mitigated.',
+    ml: 'Properties FEMA currently flags as repetitive loss, including those since mitigated.',
 }[nf.measure]);
 
 function renderNFMap() {
@@ -3448,7 +3448,7 @@ function renderNFProfile() {
         card(`Claims paid, ${nf.from}\u2013${nf.to}`, money(d3.sum(inRange, d => d.d)) || '$0', `${fmtInt(d3.sum(inRange, d => d.paidN))} claims with a payment` + (biggest && biggest.d > 0 ? `; costliest year <b>${biggest.year}</b>` : '')) +
         card('Policies in force', last ? fmtInt(last.n) : 'n/a', last ? `On ${nfSnapLabel(last.snap)}` + (first && first !== last ? `; ${fmtInt(first.n)} at end of ${first.snap.slice(0, 4)}` : '') : '') +
         card('Homes insured', sum('structures') ? pctFmt(sum('inForce') / sum('structures')) : 'n/a', sum('structures') ? `${fmtInt(sum('inForce'))} of ${fmtInt(sum('structures'))} homes. High-risk zone: <b>${sum('structuresSfha') ? pctFmt(sum('inForceSfha') / sum('structuresSfha')) : 'n/a'}</b>` : 'No FEMA estimate for this area') +
-        card('Repetitive flood loss properties', fmtInt(msum('props')), msum('props') ? `${fmtInt(msum('srl'))} severe repetitive loss; ${fmtInt(msum('mitigated'))} mitigated; ${fmtInt(msum('insured'))} insured now` : 'No properties listed');
+        card('Repetitive flood loss properties', fmtInt(msum('rl')), msum('rl') ? `${fmtInt(msum('srl'))} severe repetitive loss; ${fmtInt(msum('rlMitigated'))} mitigated; ${fmtInt(msum('rlInsured'))} insured now` : 'No properties listed');
     renderNFClaims(pl); renderNFPolicies(pl);
 }
 
@@ -3909,14 +3909,14 @@ function fsNF(P, isCounty, st) {
     fsRow('Flood insurance', 'Amount paid on claims', Math.round(cd), fsDollars());
     fsRow('Flood insurance', 'Share of homes insured', structures ? Math.round(1e4 * inForce / structures) / 1e4 : null, 'Single snapshot, November 2026');
     fsRow('Flood insurance', 'Share of homes insured in the high-risk zone', stSfha ? Math.round(1e4 * inSfha / stSfha) / 1e4 : null, 'Single snapshot, November 2026');
-    fsRow('Flood insurance', 'Repeat-loss properties', rl, 'Current'); fsRow('Flood insurance', 'Severe repeat-loss properties', srl, 'Current');
+    fsRow('Flood insurance', 'Repetitive flood loss properties', rl, 'Current'); fsRow('Flood insurance', 'Severe repetitive loss properties', srl, 'Current');
     if (com) { fsRow('Flood insurance', 'Communities in the NFIP', com.participating, 'Current'); fsRow('Flood insurance', 'Communities in the Community Rating System', com.crs, 'Current'); }
     h += `<div class="fstats">
         ${fsCard('Policies in force', pol1 === null ? 'n/a' : fmtInt(pol1), last ? (first ? `${nfSnapLabel(last.d)}; ${hmChange(pol0, pol1)} ${nfSnapLabel(first.d)}` : nfSnapLabel(last.d)) : 'Year-end counts start in 2009')}
         ${fsCard('Claims paid', fmtInt(cpaid), `${fsMoney(cd)} paid on ${fmtInt(cn)} claims, ${fsSpan(a, b)}`)}
         ${fsCard('Homes insured', structures ? pctFmt(inForce / structures) : 'n/a', stSfha ? (inSfha > stSfha ? `Policies outnumber FEMA’s count of homes in the high-risk zone (Nov. 2026)` : `${pctFmt(inSfha / stSfha)} in the high-risk zone (Nov. 2026)`) : 'November 2026')}
-        ${fsCard('Repeat-loss properties', fmtInt(rl), `${fmtInt(srl)} severe repeat-loss (current)`)}
-        </div><p class="fs-text">Policies are year-end counts; claims are by year of loss${fs.from < NF_FIRST_YEAR ? ` (claim records start in ${NF_FIRST_YEAR})` : ''}. The share of homes insured and the repeat-loss counts are current figures that do not change with the years chosen.${com ? ` ${fmtInt(com.participating)} of ${fmtInt(com.communities)} communities take part in the NFIP, and ${fmtInt(com.crs)} are in the Community Rating System.` : ''}</p>`;
+        ${fsCard('Repetitive flood loss properties', fmtInt(rl), `${fmtInt(srl)} severe repetitive loss (current)`)}
+        </div><p class="fs-text">Policies are year-end counts; claims are by year of loss${fs.from < NF_FIRST_YEAR ? ` (claim records start in ${NF_FIRST_YEAR})` : ''}. The share of homes insured and the repetitive flood loss counts are current figures that do not change with the years chosen.${com ? ` ${fmtInt(com.participating)} of ${fmtInt(com.communities)} communities take part in the NFIP, and ${fmtInt(com.crs)} are in the Community Rating System.` : ''}</p>`;
     h += fsChart(byYear, [{ key: 'd', label: 'Paid on claims', color: '#2c5d8a' }], v => money(v) || '$0', 'Paid on flood insurance claims by year of loss');
     return h + '</section>';
 }
