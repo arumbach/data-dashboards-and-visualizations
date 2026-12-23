@@ -562,6 +562,7 @@ h1 .beta { font-family: "Public Sans", sans-serif; font-size: 13px; font-weight:
             <p class="lede">Individual Assistance (IA) is FEMA's aid to households after disasters. This tab covers the Individuals and Households Program (IHP), IA's largest program, which took effect in October 2002. IHP includes <strong>housing assistance</strong> and <strong>other needs assistance</strong>. Housing assistance includes grants or reimbursements to eligible households for rental assistance, lodging reimbursement, home repair assistance, and home replacement assistance. Other needs assistance includes funding for immediate and emergency needs, the repair and/or replacement of essential household belongings and vehicles, and health and family care support.</p>
             <p class="lede">This tab does not include IA's other programs (Crisis Counseling, Disaster Unemployment Assistance, Disaster Legal Services, Disaster Case Management and Mass Care) because OpenFEMA does not publish dollar figures for them. For a quick explainer of IA programs, <a href="#" data-jump="iaGuide">see below</a>.</p>
         </div>
+        <p class="small" id="iaBuilt" style="margin:0 0 14px"></p>
         <div class="fstats" id="iaStats" style="margin-top:6px"></div>
         <div class="small" style="margin-top:2px" id="iaStatsNote"></div>
 
@@ -1224,7 +1225,6 @@ h1 .beta { font-family: "Public Sans", sans-serif; font-size: 13px; font-weight:
             <a href="https://www.fema.gov/api/open/v1/DeclarationDenials" target="_blank">https://www.fema.gov/api/open/v1/DeclarationDenials</a> (denied requests);
             <a href="https://www.fema.gov/api/open/v1/FemaWebDisasterSummaries" target="_blank">https://www.fema.gov/api/open/v1/FemaWebDisasterSummaries</a> (aid totals);
             <a href="https://www.fema.gov/api/open/v2/DisasterDeclarationsSummaries" target="_blank">https://www.fema.gov/api/open/v2/DisasterDeclarationsSummaries</a> (which approvals were requested by Tribal Nations);
-            <a href="https://www.fema.gov/api/open/v2/RegistrationIntakeIndividualsHouseholdPrograms" target="_blank">https://www.fema.gov/api/open/v2/RegistrationIntakeIndividualsHouseholdPrograms</a> (household aid by disaster and county);
             <a href="https://www.fema.gov/api/open/v2/HousingAssistanceOwners" target="_blank">https://www.fema.gov/api/open/v2/HousingAssistanceOwners</a> and <a href="https://www.fema.gov/api/open/v2/HousingAssistanceRenters" target="_blank">https://www.fema.gov/api/open/v2/HousingAssistanceRenters</a> (homeowners and renters, loaded for one disaster at a time);
             <a href="https://www.fema.gov/api/open/v1/DataSets" target="_blank">https://www.fema.gov/api/open/v1/DataSets</a> (the dataset catalog on the About OpenFEMA tab);
             <a href="https://www.fema.gov/api/open/v2/PublicAssistanceFundedProjectsDetails" target="_blank">https://www.fema.gov/api/open/v2/PublicAssistanceFundedProjectsDetails</a> and <a href="https://www.fema.gov/api/open/v1/PublicAssistanceApplicants" target="_blank">https://www.fema.gov/api/open/v1/PublicAssistanceApplicants</a> (Public Assistance projects and applicants; loaded live for one disaster at a time, and summarized in a file rebuilt from the API for the rest of that tab).
@@ -1235,6 +1235,7 @@ h1 .beta { font-family: "Public Sans", sans-serif; font-size: 13px; font-weight:
             The Hazard Mitigation tab uses a summary file rebuilt from <a href="https://www.fema.gov/api/open/v3/HazardMitigationGrantProgramDisasterSummaries" target="_blank">https://www.fema.gov/api/open/v3/HazardMitigationGrantProgramDisasterSummaries</a> (HMGP money by disaster);
             <a href="https://www.fema.gov/api/open/v2/HmaSubapplications" target="_blank">https://www.fema.gov/api/open/v2/HmaSubapplications</a> (mitigation grant applications);
             <a href="https://www.fema.gov/api/open/v1/HmaSubapplicationsFinancialTransactions" target="_blank">https://www.fema.gov/api/open/v1/HmaSubapplicationsFinancialTransactions</a> (mitigation obligations by date); the build date is shown on that tab.
+            The Individual Assistance tab uses a summary file rebuilt from <a href="https://www.fema.gov/api/open/v2/RegistrationIntakeIndividualsHouseholdPrograms" target="_blank">https://www.fema.gov/api/open/v2/RegistrationIntakeIndividualsHouseholdPrograms</a> (household aid by disaster and county); the build date is shown on that tab.
             Inflation adjustment uses the Consumer Price Index for All Urban Consumers (CPI-U, annual averages) from the Bureau of Labor Statistics, via <a href="https://fred.stlouisfed.org/series/CPIAUCSL" target="_blank">FRED</a>. Per-person figures use 2020 Census resident population for states, DC and Puerto Rico, and the 2020 Island Areas Census for Guam, the U.S. Virgin Islands, American Samoa and the Northern Mariana Islands (U.S. Census Bureau).
             Disaster names are shortened for display: FEMA's capital letters are changed to title case, and region codes, state abbreviations and trailing dates are removed from denial names (for example, &ldquo;R5 MN JULY 2026 FLOODING&rdquo; is shown as &ldquo;July 2026 Flooding&rdquo;). FEMA's original names are included in the CSV downloads.</p>
         <p><strong>* Data disclaimer.</strong> This dashboard pulls data directly from the OpenFEMA API and findings will change as the records are updated. Users citing this dashboard should verify findings against <a href="https://www.fema.gov/about/openfema/data-sets" target="_blank">FEMA's original datasets</a>. This product uses the Federal Emergency Management Agency's OpenFEMA API, but is not endorsed by FEMA. The Federal Government or FEMA cannot vouch for the data or analyses derived from these data after the data have been retrieved from the Agency's website(s).</p>
@@ -2298,10 +2299,13 @@ function loadIA() {
     if (iaLoaded) return iaLoaded;
     iaLoaded = (async () => {
         await declReady;
-        const [rows, topo] = await Promise.all([
-            fetchCSV('v2', 'RegistrationIntakeIndividualsHouseholdPrograms', 'disasterNumber,state,county,totalValidRegistrations,ihpEligible,ihpAmount,haAmount,onaAmount'),
-            getCountyTopo(),
-        ]);
+        // Loading this dataset live can take minutes, so the tab reads a summary file built by
+        // scripts/ia/build_ia_summary.py (FEMA's rows summed by disaster, state and county).
+        const [, topo] = await Promise.all([window.IA_SUMMARY ? null : loadScript('data/ia-summary.js'), getCountyTopo()]);
+        const S = window.IA_SUMMARY;
+        const rows = S.rows.map(([disasterNumber, st, c, totalValidRegistrations, ihpEligible, ihpAmount, haAmount, onaAmount]) =>
+            ({ disasterNumber, state: S.states[st], county: S.counties[c], totalValidRegistrations, ihpEligible, ihpAmount, haAmount, onaAmount }));
+        if ($('iaBuilt')) $('iaBuilt').textContent = `Data file last built ${new Date(S.built).toLocaleDateString('en-US', { timeZone: 'America/New_York', month: 'long', day: 'numeric', year: 'numeric' })}, from FEMA data refreshed ${S.refreshed ? new Date(S.refreshed).toLocaleDateString('en-US', { timeZone: 'America/New_York', month: 'long', day: 'numeric', year: 'numeric' }) : 'n/a'}.`;
         iaPrep(rows, topo);
         iaSetup();
         $('iaLoading').style.display = 'none';
@@ -2310,7 +2314,7 @@ function loadIA() {
     })().catch(err => {
         $('iaLoading').style.display = 'none';
         $('iaError').style.display = 'block';
-        $('iaError').textContent = 'Could not load household aid data from OpenFEMA (' + err.message + '). Please try again later.';
+        $('iaError').textContent = 'Could not load the household aid summary file (' + err.message + '). Please try again later.';
         iaLoaded = null;
     });
     return iaLoaded;
