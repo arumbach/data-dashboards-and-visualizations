@@ -349,8 +349,9 @@ h1 .beta { font-family: "Public Sans", sans-serif; font-size: 13px; font-weight:
 <div class="page">
     <h1>OpenFEMA Data Explorer <span class="beta">Beta</span></h1>
     <p class="intro">
-        This page pulls live data from <a href="https://www.fema.gov/about/openfema/data-sets" target="_blank">OpenFEMA</a>,
+        This page uses data from <a href="https://www.fema.gov/about/openfema/data-sets" target="_blank">OpenFEMA</a>,
         the Federal Emergency Management Agency's public data service.<sup class="fn"><a href="#disclaimer" aria-label="Data disclaimer">*</a></sup>
+        Disaster declarations load live from OpenFEMA. Most other data is updated monthly.
     </p>
     <p class="small" style="margin:-6px 0 4px">OpenFEMA Data Explorer was developed by <a href="https://andrewrumbach.com" target="_blank">Andrew Rumbach</a>, with the assistance of Anthropic's Claude.</p>
     <p class="small" id="retrieved" style="margin:0 0 14px"></p>
@@ -1247,6 +1248,9 @@ h1 .beta { font-family: "Public Sans", sans-serif; font-size: 13px; font-weight:
 <script>
 (function () {
 'use strict';
+// DATA_V goes on every data file's address. Change it whenever any data file changes (the monthly rebuild sets it
+// to the build date), so browsers fetch the new copy instead of pairing this page with a cached old file.
+const DATA_V = '2026-12-23b';
 
 /* ============================== settings ============================== */
 const API = 'https://www.fema.gov/api/open';
@@ -1362,7 +1366,7 @@ async function load() {
     ]);
     usTopo = topo;
     loadedAt = new Date();
-    $('retrieved').textContent = 'Data retrieved from OpenFEMA on ' + loadedAt.toLocaleString('en-US', { timeZone: 'America/New_York', month: 'long', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' ET.';
+    $('retrieved').textContent = 'Declarations retrieved from OpenFEMA on ' + loadedAt.toLocaleString('en-US', { timeZone: 'America/New_York', month: 'long', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' }) + ' ET.';
     const tribalNums = new Set(tribalRows.map(r => r.disasterNumber));
     const aid = new Map(summ.map(s => [s.disasterNumber, s]));
     declarations = decl.map(d => {
@@ -1930,7 +1934,7 @@ function loadHM() {
         await declReady;
         // FEMA's API can stall for minutes on some pages of these datasets, so the tab reads a summary file
         // built by scripts/hm/build_hm_summary.py (like the NFIP and PA tabs) instead of downloading them live.
-        if (!window.HM_SUMMARY) await loadScript('data/hm-summary.js');
+        if (!window.HM_SUMMARY) await loadScript('data/hm-summary.js?v=' + DATA_V);
         const S = window.HM_SUMMARY, D = S.dicts;
         // Tribal Nations' own declarations (tribe is the recipient) are kept out of state totals and shown as one 'TRIBAL' group.
         const tribalDN = new Set(declarations.filter(d => d.tribal).map(d => d.disasterNumber));
@@ -2301,7 +2305,7 @@ function loadIA() {
         await declReady;
         // Loading this dataset live can take minutes, so the tab reads a summary file built by
         // scripts/ia/build_ia_summary.py (FEMA's rows summed by disaster, state and county).
-        const [, topo] = await Promise.all([window.IA_SUMMARY ? null : loadScript('data/ia-summary.js'), getCountyTopo()]);
+        const [, topo] = await Promise.all([window.IA_SUMMARY ? null : loadScript('data/ia-summary.js?v=' + DATA_V), getCountyTopo()]);
         const S = window.IA_SUMMARY;
         const rows = S.rows.map(([disasterNumber, st, c, totalValidRegistrations, ihpEligible, ihpAmount, haAmount, onaAmount]) =>
             ({ disasterNumber, state: S.states[st], county: S.counties[c], totalValidRegistrations, ihpEligible, ihpAmount, haAmount, onaAmount }));
@@ -2733,7 +2737,7 @@ function renderAbCatalog() {
 }
 
 /* ============================== Public Assistance ============================== */
-const PA_DATA_URL = 'data/pa-summary.js', PA_FIRST_YEAR = 1998;
+const PA_DATA_URL = 'data/pa-summary.js?v=' + DATA_V, PA_FIRST_YEAR = 1998;
 const PA_CATS = { A: ['Debris removal', '#e3a36b'], B: ['Emergency protective measures', '#c2571a'], C: ['Roads and bridges', '#003366'], D: ['Water control facilities', '#2c5d8a'],
     E: ['Public buildings and equipment', '#5b86b0'], F: ['Public utilities', '#8fb0cf'], G: ['Parks, recreation and other', '#bfd2e4'], Z: ['Management costs', '#b5b5b5'] };
 const PA_TERR = { '72': 'PR', '78': 'VI', '66': 'GU', '60': 'AS', '69': 'MP', '64': 'FM', '68': 'MH', '70': 'PW' };
@@ -3149,7 +3153,7 @@ const DL = {
 // Always 7 lines plus a blank one, so the column names are always on row 9 (skip 8 rows when reading with code).
 /* ============================== Flood insurance (NFIP) ============================== */
 // Data: a summary file built monthly from the OpenFEMA API by scripts/nfip/build_nfip_summary.py (the raw policy data are too big to load in a browser).
-const NF_DATA_URL = 'data/nfip-summary.js?v=2026-12-23b';   // change v when the file changes, so browsers fetch the new copy
+const NF_DATA_URL = 'data/nfip-summary.js?v=' + DATA_V;
 const COUNTY_URL = 'https://cdn.jsdelivr.net/npm/us-atlas@3.0.1/counties-albers-10m.json';
 const TERR_FIPS = { '60': 'AS', '66': 'GU', '69': 'MP', '72': 'PR', '78': 'VI' };
 const NF_FIRST_YEAR = 1978;
@@ -3506,13 +3510,13 @@ const EXPLORER_FILTER = () => `Years ${ui.from}-${ui.to}; declaration type: ${ui
 const EARLY = 'Days to decision are blank before 1973 and aid before 1999 because the source data cannot support them.';
 const META = {
     factsheet: () => ['Fact sheet (Alpha: figures not yet checked)', `Place: ${fs.place && fsPlaces ? fsPlaces.get(fs.place).label : 'none'}; years ${fs.from}-${fs.to}; dollars: ${fsDollars()}; sections: ${['decl', 'ia', 'pa', 'nf'].filter(k => fs[k]).join(', ')}; COVID-19 in Public Assistance ${fs.covid ? 'included' : 'left out'}`, ['decl', 'den', 'summ', 'ddsc', 'riihp', 'pafpd', 'nfpol', 'nfclaims', 'nfpen', 'nfml'], 'County population: U.S. Census Bureau 2020 (estimates base). Flood insurance policies and claims come from a summary file built from the listed endpoints. Hazard Mitigation is not included.'],
-    payears: () => ['Public Assistance money committed by year declared and type of work', `${PA_FIRST_YEAR}-present; COVID-19 ${pa.covid ? 'included' : 'left out'}; ` + (pa.adj ? `adjusted to ${CPI_BASE} dollars with CPI-U` : 'not adjusted for inflation'), ['pafpd'], "Federal share obligated, from FEMA's Public Assistance Funded Projects Details. From a summary built ${PA.S.built}. Latest year is partial."],
-    paplaces: () => ['Public Assistance money committed by ' + (paByState() ? 'state' : 'county'), `Years declared ${paSpan()}; type of work: ${pa.cat || 'all'}; COVID-19 ${pa.covid ? 'included' : 'left out'}`, ['pafpd'], "Federal share obligated, from FEMA's Public Assistance Funded Projects Details. Statewide projects and projects with no county are in state totals only. Per person uses 2020 Census population. From a summary built ${PA.S.built}."],
-    paplacecats: () => ['Public Assistance money by type of work', `Place: ${paPlace().name}; years declared ${paSpan()}; COVID-19 ${pa.covid ? 'included' : 'left out'}`, ['pafpd'], "Federal share obligated, from FEMA's Public Assistance Funded Projects Details. From a summary built ${PA.S.built}."],
-    paplacedis: () => ['Disasters with Public Assistance money in a place', `Place: ${paPlace().name}; years declared ${paSpan()}; type of work: ${pa.cat || 'all'}`, ['pafpd'], "Federal share obligated, from FEMA's Public Assistance Funded Projects Details. From a summary built ${PA.S.built}."],
+    payears: () => ['Public Assistance money committed by year declared and type of work', `${PA_FIRST_YEAR}-present; COVID-19 ${pa.covid ? 'included' : 'left out'}; ` + (pa.adj ? `adjusted to ${CPI_BASE} dollars with CPI-U` : 'not adjusted for inflation'), ['pafpd'], `Federal share obligated, from FEMA's Public Assistance Funded Projects Details. From a summary built ${PA.S.built}. Latest year is partial.`],
+    paplaces: () => ['Public Assistance money committed by ' + (paByState() ? 'state' : 'county'), `Years declared ${paSpan()}; type of work: ${pa.cat || 'all'}; COVID-19 ${pa.covid ? 'included' : 'left out'}`, ['pafpd'], `Federal share obligated, from FEMA's Public Assistance Funded Projects Details. Statewide projects and projects with no county are in state totals only. Per person uses 2020 Census population. From a summary built ${PA.S.built}.`],
+    paplacecats: () => ['Public Assistance money by type of work', `Place: ${paPlace().name}; years declared ${paSpan()}; COVID-19 ${pa.covid ? 'included' : 'left out'}`, ['pafpd'], `Federal share obligated, from FEMA's Public Assistance Funded Projects Details. From a summary built ${PA.S.built}.`],
+    paplacedis: () => ['Disasters with Public Assistance money in a place', `Place: ${paPlace().name}; years declared ${paSpan()}; type of work: ${pa.cat || 'all'}`, ['pafpd'], `Federal share obligated, from FEMA's Public Assistance Funded Projects Details. From a summary built ${PA.S.built}.`],
     padisapplicants: () => ['Public Assistance applicants for one disaster', `Disaster DR-${pa.dis}`, ['pafpd', 'paapps'], 'Loaded live. Amounts are nominal federal share obligated.'],
     padisprojects: () => ['Public Assistance funded projects for one disaster', `Disaster DR-${pa.dis}`, ['pafpd', 'paapps'], 'Loaded live. Amounts are nominal federal share obligated.'],
-    padiscounties: () => ['Public Assistance money by county for one disaster', `Disaster DR-${pa.dis}`, ['pafpd'], "Nominal federal share obligated, by type of work (categories A-G, Z). From a summary built ${PA.S.built}."],
+    padiscounties: () => ['Public Assistance money by county for one disaster', `Disaster DR-${pa.dis}`, ['pafpd'], `Nominal federal share obligated, by type of work (categories A-G, Z). From a summary built ${PA.S.built}.`],
     pamonthly: () => ['Public Assistance money committed by month first funded', 'All disasters except COVID-19, January 2021-present', ['pafpd'], `Projects counted in the month first funded, at their current total. Adjusted to ${CPI_BASE} dollars with CPI-U. From a summary built ${PA.S.built}.`],
     abcatalog: () => ['OpenFEMA dataset catalog', (ab.theme ? `Theme: ${ab.theme}` : 'All themes') + (ab.q ? `; search: ${ab.q}` : ''), ['datasets'], 'Summaries written for this page; other fields from FEMA\'s DataSets metadata. Updates = FEMA\'s stated schedule.'],
     iayears: () => ['Household aid by year declared', `Place: ${iaPlace().name}; ${IA_FIRST_YEAR}-present; ` + (ia.adj ? `adjusted to ${CPI_BASE} dollars with CPI-U` : 'not adjusted for inflation'), ['riihp', 'decl'], 'Household aid = Individuals and Households Program (IHP): Housing Assistance plus Other Needs Assistance, as approved. Applied = valid registrations; approved = households found eligible for IHP. Counties are matched by name to Census FIPS codes. Latest year is partial.'],
@@ -3548,6 +3552,16 @@ const META = {
     list: () => ['Disaster list', EXPLORER_FILTER() + ($('listSearch').value.trim() ? `; text filter: "${$('listSearch').value.trim()}"` : ''), ['decl', 'summ', 'dds'], 'Aid figures are FEMA running totals and grow for years after a disaster. ' + EARLY],
 };
 let loadedAt = new Date();
+// Datasets that reach the page through a stored summary file; everything else loads live.
+const FILE_OF = { riihp: 'IA', pafpd: 'PA', hma: 'HM', fin: 'HM', hmgp: 'HM', nfpol: 'NFIP', nfclaims: 'NFIP', nfpen: 'NFIP', nfml: 'NFIP' };
+const LIVE_TABLES = ['padisapplicants', 'padisprojects'];   // the disaster lookup asks FEMA for these when a disaster is picked
+function originLine(key, sets, loaded) {
+    const files = LIVE_TABLES.includes(key) ? [] : [...new Set(sets.map(k => FILE_OF[k]).filter(Boolean))];
+    if (!files.length) return `Data pulled live from FEMA ${sets.includes('decl') ? 'when the page loaded, ' + loaded : 'during this visit'}.`;
+    const built = [...new Set(files.map(k => String(window[k + '_SUMMARY'].built).slice(0, 10)))].sort();
+    return `Data from ${files.length > 1 ? 'files' : 'a file'} built from the OpenFEMA API on ${built.join(' and ')}.` +
+        (sets.some(k => !FILE_OF[k]) ? ` Declarations pulled live from FEMA when the page loaded, ${loaded}.` : '');
+}
 function metaLines(key) {
     const [title, filters, sets, note] = META[key]();
     const pad = n => String(n).padStart(2, '0');
@@ -3555,7 +3569,7 @@ function metaLines(key) {
     const page = /^https?:/.test(location.protocol) ? location.origin + location.pathname : 'https://andrewrumbach.com';
     return [
         `OpenFEMA Data Explorer: ${title}`,
-        `Downloaded ${stamp(new Date())} (local time). Data pulled live from FEMA when the page loaded, ${stamp(loadedAt)}.`,
+        `Downloaded ${stamp(new Date())} (local time). ${originLine(key, sets, stamp(loadedAt))}`,
         `Filters: ${filters}`,
         `Source: FEMA OpenFEMA API endpoints: ${sets.map(k => DATASETS[k]).join('; ')}`,
         `Page: ${page}${note ? ' | Notes: ' + note : ''}`,
@@ -3643,7 +3657,7 @@ function setup() {
 /* ============================== Fact sheet creator (Alpha) ============================== */
 // Builds a printable summary for one state, territory or county from the data the other tabs already use.
 // Hazard Mitigation is left out on purpose: its only county field is free text ("benefiting counties").
-const FS_POP_URL = 'data/county-pop.js', FS_START_HASH = location.hash;   // the tab click below rewrites the address, so keep the original
+const FS_POP_URL = 'data/county-pop.js?v=' + DATA_V, FS_START_HASH = location.hash;   // the tab click below rewrites the address, so keep the original
 const fs = { place: '', from: null, to: null, adj: true, decl: true, ia: true, pa: true, nf: true, charts: true, tables: true, covid: false, rows: [] };
 let fsLoaded = null, fsPlaces = null;
 const fsDDS = new Map();   // county declarations loaded live, by county FIPS
