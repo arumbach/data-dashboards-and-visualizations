@@ -1,0 +1,22 @@
+# Projects listed on the home page and on Data Dashboards and Visualizations
+- title: Presidential Disaster Declarations under the 2nd Trump Administration
+  url: /fema.html
+  desc: Analyzing FEMA disaster declaration activities under the 2nd Trump Administration and comparing them to previous administrations.
+  date: February 2026
+  live: true
+- title: SBA Disaster Loans
+  url: /sba.html
+  desc: Examining SBA disaster loan approvals, verified losses, and geographic patterns across fiscal years 2000–2022.
+  date: March 2026
+- title: Manufactured Housing in the U.S.
+  url: /manufactured-housing.html
+  desc: Exploring where manufactured homes are located, how the industry has changed, and why this housing type matters for disaster resilience.
+  date: February 2026
+- title: Hurricane Harvey Recovery Funding since August 2017
+  url: /harvey.html
+  desc: Tracing the full spectrum of Hurricane Harvey recovery funding—federal, state, private insurance, charitable, and household sources.
+  date: March 2026
+- title: "Disaster Risk Explorer: Expected Annual Loss by U.S. County"
+  url: /viz/nri-risk-dashboard.html
+  desc: Interactive dashboard exploring natural hazard risk and social vulnerability across non-metropolitan U.S. counties.
+  date: March 2026

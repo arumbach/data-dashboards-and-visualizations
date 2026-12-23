@@ -1,0 +1,8 @@
+<ul class="rows">
+  {%- for v in include.items %}
+  <li>
+    <div><span class="kind">{{ v.kind }}</span><a class="t" href="{{ v.url | relative_url }}">{{ v.title }}</a></div>
+    <span class="when">{{ v.date }}</span>
+  </li>
+  {%- endfor %}
+</ul>

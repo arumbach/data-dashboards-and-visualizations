@@ -7,3 +7,7 @@ theme: minima
 header_pages:
   - contact.html
   - disasterlab.html
+
+# Address of the OpenFEMA Data Explorer, used by the home page and the dashboards page.
+# This is still the unlisted preview; change it here when the public address is decided.
+explorer_url: /openfema-preview-d6b93cd6/

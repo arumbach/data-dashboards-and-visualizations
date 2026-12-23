@@ -1,0 +1,14 @@
+# Charts and dashboards listed on each project page
+sba:
+  - {kind: Live Dashboard, title: "SBA Disaster Loan Dashboard — FY2000–2022", url: /viz/sba-dashboard.html, date: March 2026}
+  - {kind: Visualization, title: "SBA Disaster Declarations by State and Territory — FY2000–2022", url: /viz/sba-declarations-map.html, date: March 2026}
+  - {kind: Visualization, title: "Repeat Disaster Counties — FY2000–2022", url: /viz/sba-repeat-counties-export.html, date: March 2026}
+  - {kind: Visualization, title: "SBA Home vs Business Loans by Year — FY2000–2022", url: /viz/sba-home-business-export.html, date: March 2026}
+  - {kind: Visualization, title: "Federal Disaster Program Spending Comparison", url: /viz/sba-program-totals.html, date: March 2026}
+manufactured-housing:
+  - {kind: Visualization, title: "Manufactured Housing as Share of Housing Stock by State", url: /viz/viz_mh_state_map.html, date: February 2026}
+  - {kind: Visualization, title: "Manufactured Housing Shipments in the United States, 1959–2025", url: /viz/viz_mh_shipments_trend.html, date: February 2026}
+  - {kind: Interactive, title: "Manufactured Housing Shipments by State, 1994–2024", url: /viz/viz_mh_state_explorer.html, date: February 2026}
+harvey:
+  - {kind: Visualization, title: "Where the Money Came From — Hurricane Harvey Recovery Funding Flows since August 2017 ($86.5B)", url: /viz/harvey-sankey-export.html, date: March 2026}
+  - {kind: Visualization, title: "Recovery Funding Breakdown — Nested Donut Chart ($86.5B)", url: /viz/harvey-pie-export.html, date: March 2026}

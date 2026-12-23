@@ -1,0 +1,14 @@
+# Left-hand menu. "soon: true" shows an item in gray without a link.
+- title: Research and Publications
+  url: /publications.html
+- title: Monthly Newsletter
+  url: https://andrewrumbach.substack.com/
+  external: true
+- title: OpenFEMA Data Explorer
+  url: explorer        # uses explorer_url in _config.yml
+- title: SBA Disaster Loans Data Explorer
+  soon: true
+- title: Manufactured Housing and Risk
+  soon: true
+- title: Contact
+  url: /contact.html
