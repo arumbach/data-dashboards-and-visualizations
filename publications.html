@@ -1,0 +1,44 @@
+---
+layout: site
+title: Research and Publications
+---
+
+<div class="filter" id="filter" hidden>
+  <button type="button" class="on" data-g="all" aria-pressed="true">All</button>
+  <button type="button" data-g="scholarly" aria-pressed="false">Scholarly</button>
+  <button type="button" data-g="urban" aria-pressed="false">Urban Institute</button>
+</div>
+
+{% assign years = site.data.publications | group_by: "year" %}
+{%- for y in years %}
+<section class="year">
+<h2>{{ y.name }}</h2>
+<ul class="pubs">
+  {%- for p in y.items %}
+  <li data-g="{{ p.group }}">
+    {% if p.url != "" %}<a class="t" href="{{ p.url | escape }}" target="_blank" rel="noopener">{{ p.title }}</a>{% else %}<span class="t">{{ p.title }}</span>{% endif %}
+    {%- if p.authors != "" %}
+    <p>{{ p.authors }}</p>
+    {%- endif %}
+    <p class="src">{% if p.kind == "Journal article" %}<em>{{ p.venue }}</em>{% elsif p.kind == "Publication" %}{{ p.venue }}{% elsif p.kind == "Book chapter" %}Book chapter, <em>{{ p.venue }}</em>{% else %}{{ p.kind }}, {{ p.venue }}{% endif %}{% if p.date != "" %} &middot; {{ p.date | date: "%B %-d, %Y" }}{% endif %}</p>
+  </li>
+  {%- endfor %}
+</ul>
+</section>
+{%- endfor %}
+
+<script>
+(function () {
+  var bar = document.getElementById('filter');
+  bar.hidden = false;
+  bar.addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    bar.querySelectorAll('button').forEach(function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); });
+    document.querySelectorAll('.year').forEach(function (y) {
+      var shown = 0;
+      y.querySelectorAll('li').forEach(function (li) { li.hidden = b.dataset.g !== 'all' && li.dataset.g !== b.dataset.g; if (!li.hidden) shown++; });
+      y.hidden = !shown;
+    });
+  });
+})();
+</script>

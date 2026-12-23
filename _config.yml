@@ -6,4 +6,9 @@ theme: minima
 
 header_pages:
   - contact.html
-  - disasterlab.html
+
+# Address of the OpenFEMA Data Explorer, used by the menu and the home page.
+explorer_url: /openfema-explorer/
+
+plugins:
+  - jekyll-redirect-from

@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="{{ page.lang | default: site.lang | default: "en" }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+{% seo %}
+<link rel="preload" href="{{ "/assets/fonts/public-sans.woff2" | relative_url }}" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{ "/assets/fonts/source-serif-4.woff2" | relative_url }}" as="font" type="font/woff2" crossorigin>
+{%- if page.url == "/" %}
+<link rel="preload" href="{{ "/assets/fonts/source-serif-4-italic.woff2" | relative_url }}" as="font" type="font/woff2" crossorigin>
+{%- endif %}
+<link rel="stylesheet" href="{{ "/assets/css/site.css" | relative_url }}">
+{% feed_meta %}
+{% include custom-head.html %}
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="shell">
+<header class="side">
+  <a class="name" href="{{ "/" | relative_url }}">{{ site.title | escape }}</a>
+  <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+  <nav id="menu" aria-label="Main">
+    <ul>
+      {%- for m in site.data.menu %}
+      {%- if m.soon %}
+      <li class="soon">{{ m.title }} <span>Coming soon</span></li>
+      {%- else %}
+      {%- if m.url == "explorer" %}{% assign href = site.explorer_url | relative_url %}{% elsif m.external %}{% assign href = m.url %}{% else %}{% assign href = m.url | relative_url %}{% endif %}
+      <li><a href="{{ href }}"{% if page.url == m.url %} class="on" aria-current="page"{% endif %}{% if m.external %} target="_blank" rel="noopener"{% endif %}>{{ m.title }}</a></li>
+      {%- endif %}
+      {%- endfor %}
+    </ul>
+    <ul class="profiles">
+      {%- for l in site.data.profiles %}
+      <li><a href="{{ l.url | escape }}" target="_blank" rel="noopener"><svg viewBox="{{ l.viewbox }}" width="16" height="16" aria-hidden="true"><path d="{{ l.icon }}"/></svg>{{ l.name }}</a></li>
+      {%- endfor %}
+    </ul>
+  </nav>
+</header>
+<main class="page" id="main">
+{%- if page.title %}
+<h1>{{ page.title | escape }}</h1>
+{%- endif %}
+{{ content }}
+</main>
+</div>
+<script>
+(function () {
+  var b = document.querySelector('.menu-btn'), s = document.querySelector('.side');
+  s.classList.add('js');
+  b.addEventListener('click', function () { b.setAttribute('aria-expanded', s.classList.toggle('open')); });
+})();
+</script>
+</body>
+</html>
