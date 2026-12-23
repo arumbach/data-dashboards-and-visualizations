@@ -3145,7 +3145,7 @@ const DL = {
 // Always 7 lines plus a blank one, so the column names are always on row 9 (skip 8 rows when reading with code).
 /* ============================== Flood insurance (NFIP) ============================== */
 // Data: a summary file built monthly from the OpenFEMA API by scripts/nfip/build_nfip_summary.py (the raw policy data are too big to load in a browser).
-const NF_DATA_URL = 'data/nfip-summary.js';
+const NF_DATA_URL = 'data/nfip-summary.js?v=2026-12-23b';   // change v when the file changes, so browsers fetch the new copy
 const COUNTY_URL = 'https://cdn.jsdelivr.net/npm/us-atlas@3.0.1/counties-albers-10m.json';
 const TERR_FIPS = { '60': 'AS', '66': 'GU', '69': 'MP', '72': 'PR', '78': 'VI' };
 const NF_FIRST_YEAR = 1978;
