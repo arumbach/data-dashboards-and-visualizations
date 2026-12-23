@@ -165,6 +165,8 @@ svg { display: block; overflow: visible; }
 .fstats { display: grid; grid-template-columns: repeat(12, 1fr); column-gap: 24px; }
 .fstat { grid-column: span 3; }
 .fstat.wide { grid-column: span 4; }
+#paDisStats { grid-template-columns: repeat(5, 1fr); }
+#paDisStats .fstat { grid-column: auto; }
 .fstat .v { font-size: 30px; }
 .fstat { border-top: 2px solid var(--ink); padding: 8px 0 14px; }
 .fstat .k { font-size: 12px; font-weight: 500; }
@@ -199,6 +201,7 @@ input[type=date] { font: inherit; font-size: 13px; color: var(--accent); border:
 .outcome.ap { color: var(--accent); background: var(--accent-light); }
 .outcome.dn { color: #fff; background: var(--deny); }
 @media (max-width: 640px) { .fstat, .fstat.wide { grid-column: span 6; } .fstat .v, .fstat:not(.wide) .v { font-size: 26px; } }
+@media (max-width: 640px) { #paDisStats { grid-template-columns: repeat(2, 1fr); } }
 
 .fn { font-size: 11px; margin-left: 1px; }
 .fn a { text-decoration: none; font-weight: 700; }
@@ -254,6 +257,10 @@ a.dl { top: 20px; }
 .subtab { border: 1px solid #c8c8c8; border-radius: 3px; padding: 9px 16px; margin: 0; font-size: 14px; color: var(--ink-soft); background: #fff; }
 .subtab:hover { border-color: var(--accent); color: var(--accent); background: #fff; }
 .subtab.on { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+.pills.boxed { gap: 8px; }
+.pills.boxed .pill { border: 1px solid #c8c8c8; border-radius: 3px; padding: 6px 14px; text-decoration: none; background: #fff; color: var(--ink-soft); }
+.pills.boxed .pill:hover { border-color: var(--accent); color: var(--accent); }
+.pills.boxed .pill.on { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
 .bar { height: 8px; }
 .outcome { border-radius: 0; }
 /* Hazard Mitigation tab */
@@ -269,6 +276,47 @@ a.dl { top: 20px; }
 .gloss dd { margin: 0; color: var(--ink-soft); }
 @media (max-width: 640px) { .guide td.prog { width: auto; } .gloss { grid-template-columns: 1fr; } }
 h1 .beta { font-family: "Public Sans", sans-serif; font-size: 13px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; color: var(--accent); border: 1px solid var(--accent); border-radius: 3px; padding: 2px 7px; vertical-align: middle; margin-left: 8px; }
+/* Fact sheet creator (Alpha) */
+.alpha { font-family: "Public Sans", sans-serif; font-size: 10px; font-weight: 700; letter-spacing: .8px; text-transform: uppercase; color: #b3261e; border: 1px solid #b3261e; border-radius: 3px; padding: 1px 5px; vertical-align: middle; margin-left: 4px; }
+.feature h2 .alpha { font-size: 12px; padding: 2px 7px; margin-left: 8px; }
+.fs-controls { border-top: 1px solid #ddd; border-bottom: 1px solid #ddd; padding: 10px 0; margin: 10px 0 26px; font-size: 14px; }
+.fs-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 6px 0; }
+.fs-row label[for], .fs-lab { font-weight: 700; min-width: 64px; }
+.fs-row input#fsPlace { width: min(360px, 100%); padding: 5px 8px; font: inherit; font-size: 14px; border: 1px solid #bbb; }
+.fs-check { font-weight: 400; cursor: pointer; }
+.fs-btn { font: inherit; font-size: 14px; font-weight: 700; color: #fff; background: var(--accent); border: 0; padding: 7px 14px; cursor: pointer; }
+.fs-empty { color: var(--ink-soft); font-style: italic; }
+.fs-sheet { max-width: 760px; }
+.fs-head { border-bottom: 3px solid var(--ink); padding-bottom: 8px; margin-bottom: 18px; }
+.fs-head h2 { font-size: 34px; margin: 4px 0 6px; }
+.fs-kicker { font-size: 12px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: var(--ink-soft); }
+.fs-warn { color: #b3261e; text-transform: none; letter-spacing: 0; font-weight: 500; margin-left: 6px; }
+.fs-meta { font-size: 13px; color: var(--ink-soft); }
+.fs-sec { margin: 0 0 26px; }
+.fs-sec h3 { font-size: 21px; margin: 0 0 8px; padding-top: 6px; border-top: 1px solid #ccc; }
+.fs-sec .fstat .v { font-size: 26px; }
+.fs-text { font-size: 14px; line-height: 1.5; margin: 2px 0 10px; }
+.fs-chart { margin: 8px 0 12px; break-inside: avoid; }
+.fs-chart-title { font-size: 13px; font-weight: 700; }
+.fs-key { font-size: 12px; color: var(--ink-soft); display: flex; gap: 14px; margin: 2px 0; }
+.fs-key i { display: inline-block; width: 10px; height: 10px; margin-right: 4px; vertical-align: -1px; }
+.fs-table, .fs-bars { width: 100%; border-collapse: collapse; font-size: 13px; margin: 6px 0 10px; break-inside: avoid; }
+.fs-table th { text-align: left; font-weight: 700; border-bottom: 1px solid var(--ink); padding: 4px 6px 4px 0; }
+.fs-table td { border-bottom: 1px solid #e5e5e5; padding: 4px 6px 4px 0; }
+.fs-table .num, .fs-bars .num { text-align: right; white-space: nowrap; }
+.fs-bars td { padding: 3px 6px 3px 0; }
+.fs-bars td:first-child { width: 42%; }
+.fs-bars td.bar { width: 40%; }
+.fs-bars .bar span { display: block; height: 12px; }
+.fs-notes p { font-size: 12px; color: var(--ink-soft); line-height: 1.45; margin: 4px 0; }
+@media print {
+    @page { size: letter; margin: 0.5in; }
+    .fs-hide { display: none !important; }
+    body.fs-printing, body.fs-printing .wrap { background: #fff !important; margin: 0 !important; padding: 0 !important; box-shadow: none !important; }
+    body.fs-printing .fs-sheet { max-width: none; }
+    body.fs-printing .fstats { break-inside: avoid; }
+    body.fs-printing * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
 /* About OpenFEMA */
 .themes { gap: 0 18px; }
 .abgroup { font-family: "Source Serif 4", Georgia, serif; font-size: 17px; margin: 22px 0 4px; }
@@ -315,6 +363,7 @@ h1 .beta { font-family: "Public Sans", sans-serif; font-size: 13px; font-weight:
         <button class="theme" data-panel="pa">Public Assistance</button>
         <button class="theme" data-panel="hm">Hazard Mitigation</button>
         <button class="theme" data-panel="nfip">Flood Insurance</button>
+        <button class="theme" data-panel="factsheet">Create a Fact Sheet <span class="alpha">Alpha</span></button>
         <button class="theme" data-panel="about">About OpenFEMA</button>
     </nav>
 
@@ -432,14 +481,13 @@ h1 .beta { font-family: "Public Sans", sans-serif; font-size: 13px; font-weight:
                     <button class="pill" data-m="aid">FEMA aid</button>
                 </div>
                 <table class="bartable" id="rankTable"></table>
-                <div class="small" style="margin-top:6px">Select a row to show that state below.</div>
+                <div class="small" style="margin-top:6px">Select a row for details.</div>
                 <button class="pill" id="showAll" style="margin-top:8px">Show all</button>
             </div>
 
             <div class="block">
                 <a class="dl" href="#" data-dl="states" title="Download the data behind this section as a spreadsheet (CSV)">Download CSV</a>
                 <h3 id="mapTitle"></h3>
-                <div class="sub">Select a state to show it below. Territories are listed under the map.</div>
                 <div id="map"></div>
                 <div class="ramp" id="mapRamp"></div>
                 <div class="small" id="territories" style="margin-top:6px"></div>
@@ -483,7 +531,7 @@ h1 .beta { font-family: "Public Sans", sans-serif; font-size: 13px; font-weight:
             <div class="block">
                 <a class="dl" href="#" data-dl="list" title="Download the data behind this section as a spreadsheet (CSV)">Download CSV</a>
                 <h3 id="listTitle"></h3>
-                <div class="sub">Select a column to sort. Days is days from request to declaration. Dollar totals are FEMA's running totals and grow for years after a disaster.</div>
+                <div class="sub">Days is days from request to declaration. Dollar totals are FEMA's running totals and grow for years after a disaster.</div>
                 <div class="row-controls"><input id="listSearch" type="search" autocomplete="off" placeholder="Filter by name or disaster number, e.g. Hurricane, 4337" style="font-size:13px"></div>
                 <div class="listwrap"><table class="list" id="list"></table></div>
                 <div class="small" id="listNote" style="margin-top:6px"></div>
@@ -513,7 +561,8 @@ h1 .beta { font-family: "Public Sans", sans-serif; font-size: 13px; font-weight:
 
         <div class="feature">
             <h2>Individual Assistance</h2>
-            <p class="lede">Individual Assistance is FEMA's aid to people and households after a declared disaster. Most of the money comes through the Individuals and Households Program (IHP): grants for home repairs, rent while people are displaced, and other needs such as medical bills, cars and belongings. It is available only when a declaration includes it, and it is meant to cover basic needs, not to make people whole. This section shows how much FEMA approves each year, where it goes, and who gets it.</p>
+            <p class="lede">Individual Assistance (IA) is FEMA's aid to households after disasters. This tab covers the Individuals and Households Program (IHP), IA's largest program, which took effect in October 2002. IHP includes <strong>housing assistance</strong> and <strong>other needs assistance</strong>. Housing assistance includes grants or reimbursements to eligible households for rental assistance, lodging reimbursement, home repair assistance, and home replacement assistance. Other needs assistance includes funding for immediate and emergency needs, the repair and/or replacement of essential household belongings and vehicles, and health and family care support.</p>
+            <p class="lede">This tab does not include IA's other programs (Crisis Counseling, Disaster Unemployment Assistance, Disaster Legal Services, Disaster Case Management and Mass Care) because OpenFEMA does not publish dollar figures for them. For a quick explainer of IA programs, <a href="#" data-jump="iaGuide">see below</a>.</p>
         </div>
         <div class="fstats" id="iaStats" style="margin-top:6px"></div>
         <div class="small" style="margin-top:2px" id="iaStatsNote"></div>
@@ -533,7 +582,7 @@ h1 .beta { font-family: "Public Sans", sans-serif; font-size: 13px; font-weight:
 
         <div class="explore-head" style="margin-top:44px">
             <h2>Map Explorer</h2>
-            <p class="intro" style="margin:0">Choose what to map, then search for a county or pick a state. The figures below the map update for the place you choose.</p>
+            <p class="intro" style="margin:0">Explore IHP data for the United States or individual states, territories, or counties.</p>
         </div>
         <div class="pills" id="iaMeasure" style="margin-top:4px">
             <button class="pill on" data-m="aid">Aid approved</button>
@@ -569,13 +618,13 @@ h1 .beta { font-family: "Public Sans", sans-serif; font-size: 13px; font-weight:
         <div class="block" style="margin-top:22px">
             <a class="dl" href="#" data-dl="iaplacedis" title="Download the data behind this section as a spreadsheet (CSV)">Download CSV</a>
             <h3 id="iaPlaceDisTitle"></h3>
-            <div class="sub">Disasters with household aid in the place and years chosen, largest first. Select a row to open it in the disaster lookup below.</div>
+            <div class="sub">Disasters with household aid in the place and years chosen, largest first. Select a row for details.</div>
             <table class="bartable" id="iaPlaceDis"></table>
         </div>
 
         <div class="explore-head" style="margin-top:44px">
             <h2>Disaster Lookup</h2>
-            <p class="intro" style="margin:0">Pick a disaster to see who applied, who got help, and how homeowners compared with renters.</p>
+            <p class="intro" style="margin:0">Who applied, who got help, and how homeowners compared with renters, for one disaster.</p>
         </div>
         <div class="row-controls">
             <label for="iaDisSearch" style="font-weight:700">Disaster</label>
@@ -607,7 +656,7 @@ h1 .beta { font-family: "Public Sans", sans-serif; font-size: 13px; font-weight:
             <div class="block" style="margin-top:18px">
                 <a class="dl" href="#" data-dl="iat2" title="Download the data behind this section as a spreadsheet (CSV)">Download CSV</a>
                 <h3 id="iaT2ChartTitle"></h3>
-                <div class="sub">Each circle is a major disaster with household aid, declared since January 2021, sized by the number of households that applied. Hover for details.</div>
+                <div class="sub">Each circle is a major disaster with household aid, declared since January 2021, sized by the number of households that applied.</div>
                 <div class="pills" id="iaT2Pills" style="margin-top:8px">
                     <button class="pill on" data-y="rate">Approval rate</button>
                     <button class="pill" data-y="avg">Average award</button>
@@ -616,7 +665,7 @@ h1 .beta { font-family: "Public Sans", sans-serif; font-size: 13px; font-weight:
             </div>
         </div>
 
-        <div class="block" style="margin-top:44px">
+        <div class="block" id="iaGuide" style="margin-top:44px">
             <h3>A Guide to FEMA's Individual Assistance Programs</h3>
             <div class="sub">What each kind of help covers. Not every program is turned on for every disaster.</div>
             <table class="guide">
@@ -651,11 +700,11 @@ h1 .beta { font-family: "Public Sans", sans-serif; font-size: 13px; font-weight:
 
         <div class="feature">
             <h2>Public Assistance</h2>
-            <p class="lede">Public Assistance (PA) is FEMA's largest disaster grant program. It pays state, local, tribal and territorial governments, and some nonprofits, to undertake activities like clearing debris and rebuilding public roads, buildings, utilities and parks. FEMA pays at least 75% of the cost of PA projects, and up to 100% of the costs.</p>
+            <p class="lede">Public Assistance (PA) is FEMA's largest disaster grant program. It provides resources to state, local, tribal and territorial governments, and some nonprofits, to undertake activities like clearing debris and rebuilding public roads, buildings, utilities and parks.</p>
         </div>
-        <div class="pills" id="paCovidPills" style="margin-top:4px">
+        <div class="pills boxed" id="paCovidPills" style="margin-top:4px">
             <span class="lead">COVID-19 pandemic</span>
-            <button class="pill on" data-c="0">Leave out</button>
+            <button class="pill on" data-c="0">Do Not Include</button>
             <button class="pill" data-c="1">Include</button>
         </div>
         <div class="fstats" id="paStats" style="margin-top:6px"></div>
@@ -676,23 +725,22 @@ h1 .beta { font-family: "Public Sans", sans-serif; font-size: 13px; font-weight:
 
         <div class="explore-head" style="margin-top:44px">
             <h2>Map Explorer</h2>
-            <p class="intro" style="margin:0">Choose what to map and the type of work, then search for a county or pick a state. The figures below the map update for the place you choose.</p>
+            <p class="intro" style="margin:0">Explore Public Assistance data for the United States or individual states and territories.</p>
         </div>
         <div class="pills" id="paMeasure" style="margin-top:4px">
             <button class="pill on" data-m="amt">Obligated</button>
-            <button class="pill" data-m="pc">Per person (states)</button>
+            <button class="pill" data-m="pc">Per person</button>
             <button class="pill" data-m="n">Projects</button>
                     </div>
-        <div class="pills" id="paGeo" style="margin-top:2px">
+        <div class="pills" id="paGeo" style="display:none">
             <span class="lead">Map by</span>
             <button class="pill on" data-geo="state">State</button>
             <button class="pill" data-geo="county">County</button>
         </div>
         <div class="row-controls">
-            <label for="paSearch" style="font-weight:700">County</label>
-            <input id="paSearch" list="paCountyList" placeholder="Type a county, e.g. Harris County, Texas" autocomplete="off" style="width:min(340px,100%);padding:5px 8px;font:inherit;font-size:13px;border:1px solid #bbb">
+            <input id="paSearch" type="hidden" list="paCountyList" placeholder="Type a county, e.g. Harris County, Texas" autocomplete="off" style="width:min(340px,100%);padding:5px 8px;font:inherit;font-size:13px;border:1px solid #bbb">
             <datalist id="paCountyList"></datalist>
-            <span style="margin-left:10px;font-weight:700">State</span> <select id="paState"><option value="">All states and territories</option></select>
+            <span style="font-weight:700">State</span> <select id="paState"><option value="">All states and territories</option></select>
             <span style="margin-left:10px;font-weight:700">Type of work</span> <select id="paCat"><option value="">All types</option></select>
             <span style="margin-left:10px;font-weight:700">Years declared</span> <select id="paFrom"></select> to <select id="paTo"></select>
             <button class="pill" id="paClear" style="display:none">Back to United States</button>
@@ -717,7 +765,7 @@ h1 .beta { font-family: "Public Sans", sans-serif; font-size: 13px; font-weight:
         <div class="block" style="margin-top:22px">
             <a class="dl" href="#" data-dl="paplacedis" title="Download the data behind this section as a spreadsheet (CSV)">Download CSV</a>
             <h3 id="paPlaceDisTitle"></h3>
-            <div class="sub">Disasters with Public Assistance money in the place and years chosen, largest first. Select a row to open it in the disaster lookup below.</div>
+            <div class="sub">Disasters with Public Assistance money in the place and years chosen, largest first. Select a row for details.</div>
             <table class="bartable" id="paPlaceDis"></table>
         </div>
 
@@ -748,16 +796,11 @@ h1 .beta { font-family: "Public Sans", sans-serif; font-size: 13px; font-weight:
                 <h3>Largest Projects</h3>
                 <table class="bartable" id="paDisProjects"><tr><td class="small">Loading&hellip;</td></tr></table>
             </div>
-            <div class="block">
-                <a class="dl" href="#" data-dl="padiscounties" title="Download the data behind this section as a spreadsheet (CSV)">Download CSV</a>
-                <h3>Counties With Most Obligated Public Assistance</h3>
-                <table class="bartable" id="paDisCounties"></table>
-            </div>
         </div>
 
         <div class="block" style="margin-top:44px">
             <h3>A Guide to Public Assistance</h3>
-            <div class="sub">FEMA sorts every Public Assistance project into a category of work. Categories A and B are &ldquo;emergency work&rdquo;; C through G are &ldquo;permanent work&rdquo;, meaning repair and rebuilding.</div>
+            <div class="sub">FEMA sorts every Public Assistance project into a category of work. Categories A and B are &ldquo;emergency work&rdquo;; C through G are &ldquo;permanent work&rdquo;.</div>
             <table class="guide">
                 <tr><th>Category</th><th>What it covers</th></tr>
                 <tr><td class="prog">Debris removal<span class="abbr">A &middot; emergency</span></td><td>Clearing trees, wreckage and other debris from public property and roads.</td></tr>
@@ -772,15 +815,15 @@ h1 .beta { font-family: "Public Sans", sans-serif; font-size: 13px; font-weight:
             <dl class="gloss" style="margin-top:14px">
                 <dt>Obligated</dt><dd>Money FEMA has committed to a project. It is paid out later as work is done, often over many years.</dd>
                 <dt>Federal share</dt><dd>FEMA's part of the cost, usually at least 75%. Congress or the President can raise it to 90% or 100% after very large disasters. This page shows the federal share only.</dd>
-                <dt>Applicant</dt><dd>The government or eligible nonprofit that asks for money. The state or tribe is the &ldquo;recipient&rdquo; that passes it on.</dd>
-                <dt>Large and small projects</dt><dd>Projects above a dollar threshold set each year are &ldquo;large&rdquo; and paid on actual costs; smaller ones are paid on estimates. The threshold was $132,800 in fiscal 2021, and FEMA has since raised it sharply, so recent disasters have fewer large projects.</dd>
+                <dt>Applicant</dt><dd>The government or eligible nonprofit that asks for money. The state or tribe is the &ldquo;recipient.&rdquo;</dd>
+                <dt>Large and small projects</dt><dd>Projects above a dollar threshold set each year are &ldquo;large&rdquo; and paid on actual costs; smaller ones are paid on estimates. For disasters declared since August 2022, FEMA raised the threshold from $139,800 to $1 million, adjusted each year for inflation (<a href="https://www.federalregister.gov/d/2026-19898" target="_blank">$1,093,800</a> for disasters declared since October 1, 2025). Since the change, about 6% of projects are large, down from about 14%.</dd>
                 <dt>Mitigation (406)</dt><dd>PA can also pay to make a damaged facility stronger when it is repaired, under Section 406 of the Stafford Act. This is separate from the Hazard Mitigation Grant Program.</dd>
             </dl>
             <p class="small" style="margin-top:10px">Overview from the Congressional Research Service: <a href="https://www.everycrsreport.com/reports/R46749.html" target="_blank">FEMA's Public Assistance Program: A Primer and Considerations for Congress</a> (2021). CRS links go to EveryCRSReport.com. FEMA's rules: <a href="https://www.fema.gov/assistance/public/policy-guidance-fact-sheets" target="_blank">Public Assistance Program and Policy Guide</a>.</p>
         </div>
 
         <div class="notes">
-            <p><strong>Notes:</strong> Figures come from FEMA's <a href="https://www.fema.gov/openfema-data-page/public-assistance-funded-projects-details-v2" target="_blank">Public Assistance Funded Projects Details</a>, which lists every funded project for disasters declared since August 1998 (DR-1239) with its federal share obligated. Obligated means FEMA has committed the money; it is paid out later as work is done, and this dataset does not show payments. Projects still being written up are not included, so totals for recent disasters grow for months or years. Because the full dataset (about 850,000 projects) is too large to load in a web page, the map, charts and cards use a summary file built from the OpenFEMA API; its build date is below. The disaster lookup's applicant and project lists load live.
+            <p><strong>Notes:</strong> Figures come from FEMA's <a href="https://www.fema.gov/openfema-data-page/public-assistance-funded-projects-details-v2" target="_blank">Public Assistance Funded Projects Details</a>, which lists every funded project for disasters declared since August 1998 (DR-1239) with its federal share obligated. Obligated means FEMA has committed the money; it is paid out later as work is done, and this dataset does not show payments. Totals for recent disasters understate the PA they will eventually receive, because FEMA obligates money project by project as each one is approved, often over several years. Because the full dataset (about 850,000 projects) is too large to load in a web page, the map, charts and cards use a summary file built from the OpenFEMA API; its build date is below. The disaster lookup's applicant and project lists load live.
             Years are the year the disaster was declared. Places come from FEMA's state and county codes; statewide projects and projects with no county count in state and national totals only. Inflation adjustment uses CPI-U by year declared. Per-person figures use the 2020 Census. <span id="paBuilt"></span></p>
         </div>
         </div>
@@ -792,7 +835,7 @@ h1 .beta { font-family: "Public Sans", sans-serif; font-size: 13px; font-weight:
 
         <div class="feature">
             <h2>Hazard Mitigation</h2>
-            <p class="lede">FEMA's hazard mitigation grants pay for projects that reduce damage from future disasters, such as buying out flood-prone homes, elevating buildings, adding backup generators or building safe rooms. Together they are called Hazard Mitigation Assistance (HMA). Some of this money follows a declared disaster; the rest is awarded through yearly competitions before disasters strike. This section tracks how much FEMA commits each year, explains the programs, and lets you explore grants by state, program and project type.</p>
+            <p class="lede">FEMA's hazard mitigation grants pay for projects that reduce damage from future disasters. The largest source of mitigation funds (the Hazard Mitigation Grant Program) becomes available after a major disaster declaration. The rest is awarded through yearly competitions before disasters strike. This section tracks how much FEMA commits each year in mitigation funding and lets you explore grants by state, program and project type.</p>
         </div>
 
         <div class="fstats" id="hmTopStats" style="margin-top:6px"></div>
@@ -832,7 +875,6 @@ h1 .beta { font-family: "Public Sans", sans-serif; font-size: 13px; font-weight:
 
         <div class="block" style="margin-top:44px">
             <h3>A Guide to FEMA's Mitigation Programs</h3>
-            <div class="sub">What each program does, where its money comes from, and what has happened to it since 2025.</div>
             <table class="guide">
                 <tr><th>Program</th><th>What it is</th><th>Status in 2025&ndash;26</th></tr>
                 <tr>
@@ -858,8 +900,8 @@ h1 .beta { font-family: "Public Sans", sans-serif; font-size: 13px; font-weight:
                     <td class="prog">Flood Mitigation Assistance<span class="abbr">FMA</span></td>
                     <td>Yearly competitive grants to reduce flood risk to buildings insured by the National Flood Insurance Program, including buyouts and elevations. Funded by flood insurance premiums plus $3.5 billion from the 2021 infrastructure law. &ldquo;Swift Current&rdquo; is an FMA set-aside for faster help after floods. The older Severe Repetitive Loss (SRL) and Repetitive Flood Claims (RFC) programs were folded into FMA in 2012.
                         <div class="links"><a href="https://www.fema.gov/grants/mitigation/floods" target="_blank">FEMA program page</a></div></td>
-                    <td>The FY2024 funding notice was withdrawn in February 2025 and not reissued. As of January 2026, CRS reported no new FMA money awarded for FY2024&ndash;2026.
-                        <div class="links"><a href="https://www.everycrsreport.com/reports/IN12642.html" target="_blank">CRS: Funding for FEMA Hazard Mitigation Assistance in 2025</a></div></td>
+                    <td>FEMA withdrew the FY2024 funding notice in February 2025 and reissued it on April 30, 2026, for up to $600 million (applications were due August 6, 2026). Swift Current reopened with $500 million in April 2026 and $600 million in July 2026. The FY2026 notice offers $400 million, with applications due February 26, 2027.
+                        <div class="links"><a href="https://www.floods.org/news-views/fema-news/fema-releases-1-1-billion-in-flood-mitigation-funding-opportunities/" target="_blank">ASFPM: FY2024 notice reissued</a> &middot; <a href="https://files.simpler.grants.gov/opportunities/4802584e-01a8-4435-9ce9-710fbc85cba0/attachments/eea39693-3eec-41e6-8513-d023b3ffc374/FY2026_FMA_Swift_Current_NOFO_Final_07-10-2026_508.pdf" target="_blank">FY2026 Swift Current notice</a> &middot; <a href="https://files.simpler.grants.gov/opportunities/aca6c6dc-72d9-4b69-b9ca-235a828f6144/attachments/70da3cee-310b-4fd8-b209-0689cc3cffb8/FY26_FMA_NOFO_10-16-2026_FINAL_508.pdf" target="_blank">FY2026 FMA notice</a></div></td>
                 </tr>
                 <tr>
                     <td class="prog">Pre-Disaster Mitigation<span class="abbr">PDM</span></td>
@@ -884,20 +926,12 @@ h1 .beta { font-family: "Public Sans", sans-serif; font-size: 13px; font-weight:
             <p class="lede" id="hmLede"></p>
             <div class="fstats" id="hmStats"></div>
             <div class="small" style="margin-top:2px">HMGP is counted as included when FEMA's declaration record shows the Hazard Mitigation program declared. <a class="dl inline" href="#" data-dl="hmcards" title="Download the data behind these figures as a spreadsheet (CSV)">Download CSV</a></div>
-
-            <div class="block" style="margin-top:18px">
-                <a class="dl" href="#" data-dl="hmmonths" title="Download the data behind this section as a spreadsheet (CSV)">Download CSV</a>
-                <h3>Major Disasters With and Without Mitigation Grants, by Month</h3>
-                <div class="sub">Major disaster declarations since January 2021, by month declared, split by whether the declaration included the Hazard Mitigation Grant Program.</div>
-                <div class="legend"><span><i style="background:#003366"></i>Included HMGP</span><span><i style="background:#c2571a"></i>Did not include HMGP</span></div>
-                <div id="hmMonths"></div>
-            </div>
         </div>
 
 
         <div class="explore-head" style="margin-top:44px">
             <h2>Explore Mitigation Grants</h2>
-            <p class="intro" style="margin:0">Choose years and a state. Program choices apply to the grant applications below.</p>
+            <p class="intro" style="margin:0">Program choices apply to the grant applications below.</p>
         </div>
         <div class="row-controls">
             From <select id="hmFrom"></select> to <select id="hmTo"></select>
@@ -915,7 +949,8 @@ h1 .beta { font-family: "Public Sans", sans-serif; font-size: 13px; font-weight:
         <div class="block">
             <a class="dl" href="#" data-dl="hmmoneystates" title="Download the data behind this section as a spreadsheet (CSV)">Download CSV</a>
             <h3 id="hmMoneyStatesTitle"></h3>
-            <div class="sub">Share of each state's available HMGP money that FEMA has obligated. Select a row to show that state.</div>
+            <div class="sub">Share of each state's available HMGP money that FEMA has obligated. Select a row for details.</div>
+            <div class="small" style="margin:4px 0 6px">About a year after each major disaster, FEMA fixes how much HMGP money it makes available (the lock-in ceiling): about 15% of the other federal aid for that disaster, on a sliding scale, or 20% for states with an enhanced mitigation plan. Totals add up those amounts for disasters declared in the years chosen, with what FEMA has obligated to projects so far. Not adjusted for inflation. Includes HMGP Post-Fire. Tribal Nations' own declarations are grouped in one row; see the <a href="https://www.urban.org/stories/indigenous-communities-tribes-disaster-risks-recovery-resilience" target="_blank">Urban Institute's work</a> on tribes and disasters.</div>
             <table class="bartable" id="hmMoneyStates"></table>
             <button class="pill" id="hmMoneyAll" style="margin-top:8px">Show all</button>
         </div>
@@ -942,13 +977,6 @@ h1 .beta { font-family: "Public Sans", sans-serif; font-size: 13px; font-weight:
         </div>
 
         <div class="block">
-            <a class="dl" href="#" data-dl="hmoutcomes" title="Download the data behind this section as a spreadsheet (CSV)">Download CSV</a>
-            <h3 id="hmOutTitle"></h3>
-            <div class="sub">Current status of the applications selected, grouped. Bars show the share of applications.</div>
-            <table class="bartable" id="hmOutcomes"></table>
-        </div>
-
-        <div class="block">
             <a class="dl" href="#" data-dl="hmtypes" title="Download the data behind this section as a spreadsheet (CSV)">Download CSV</a>
             <h3 id="hmTypesTitle"></h3>
             <div class="sub">Most common primary activities among applications selected, with federal money obligated.</div>
@@ -958,7 +986,7 @@ h1 .beta { font-family: "Public Sans", sans-serif; font-size: 13px; font-weight:
         <div class="block">
             <a class="dl" href="#" data-dl="hmappstates" title="Download the data behind this section as a spreadsheet (CSV)">Download CSV</a>
             <h3 id="hmAppStatesTitle"></h3>
-            <div class="sub">Federal money obligated to mitigation projects, by state of the applicant. Select a row to show that state.</div>
+            <div class="sub">Federal money obligated to mitigation projects, by state of the applicant. Select a row for details.</div>
             <table class="bartable" id="hmAppStates"></table>
             <button class="pill" id="hmAppStatesAll" style="margin-top:8px">Show all</button>
         </div>
@@ -968,7 +996,7 @@ h1 .beta { font-family: "Public Sans", sans-serif; font-size: 13px; font-weight:
             <a href="https://www.fema.gov/openfema-data-page/fema-web-disaster-declarations-v1" target="_blank">FEMA Web Disaster Declarations</a> data. HMGP money comes from
             <a href="https://www.fema.gov/openfema-data-page/hazard-mitigation-grant-program-disaster-summaries-v3" target="_blank">HMGP Disaster Summaries</a>: &ldquo;made available&rdquo; is the lock-in ceiling for project funds and &ldquo;obligated&rdquo; is project funds obligated (management costs are left out). Disasters without HMGP have no summary row.
             Applications come from <a href="https://www.fema.gov/openfema-data-page/hma-subapplications-v2" target="_blank">HMA Subapplications</a>, which covers HMGP, BRIC, FMA, PDM and older programs since fiscal year 1989. Statuses are grouped as: funded (approved, obligated, awarded, subaward accepted, closeout, closed); under review (pending, submitted to FEMA); not funded (not approved or denied, ineligible, not selected, declined); withdrawn (withdrawn, void). &ldquo;Closed&rdquo; usually means a finished grant. Federal share requested is the federal share listed on the application. HMGP applications are tied to the fiscal year of their disaster.
-            State filters use the applicant's state; tribal applications appear under the state listed.</p>
+            State filters use the applicant's state; tribal applications appear under the state listed. <span id="hmBuilt"></span></p>
         </div>
         </div>
     </div>
@@ -979,19 +1007,19 @@ h1 .beta { font-family: "Public Sans", sans-serif; font-size: 13px; font-weight:
 
         <div class="feature">
             <h2>Flood Insurance</h2>
-            <p class="lede">The National Flood Insurance Program (NFIP) sells most of the flood insurance in the United States. Homeowners' policies usually leave out flooding, so the NFIP is how most households and businesses insure against it. This section shows how much the program has paid in claims, how many policies are in force, and how well insured each county is. Use the map explorer to look up any county.</p>
+            <p class="lede">The National Flood Insurance Program (NFIP) sells most of the flood insurance in the United States. Typical homeowners' policies do not cover flooding, so the NFIP is how most households and businesses insure against it. This section shows how much the program has paid in claims, how many policies are in force, and how well insured each county is.</p>
         </div>
 
         <div class="explore-head" style="margin-top:40px">
             <h2>Map Explorer</h2>
-            <p class="intro" style="margin:0">Choose what to map, then search for a county or pick a state. The charts below the map update to show the place you choose.</p>
+            <p class="intro" style="margin:0">Explore flood insurance data for the United States or individual states, territories, or counties.</p>
         </div>
         <div class="pills" id="nfMeasure" style="margin-top:4px">
             <button class="pill on" data-m="pen">Share of homes insured</button>
             <button class="pill" data-m="claims">Claims paid</button>
             <button class="pill" data-m="policies">Policies in force</button>
             <button class="pill" data-m="penSfha">Share insured in high-risk zones</button>
-            <button class="pill" data-m="ml">Repeatedly flooded properties</button>
+            <button class="pill" data-m="ml">Repetitive flood loss properties</button>
             <button class="pill" data-m="shift">Change in policies</button>
         </div>
         <div class="pills" id="nfGeo" style="margin-top:2px">
@@ -1025,7 +1053,7 @@ h1 .beta { font-family: "Public Sans", sans-serif; font-size: 13px; font-weight:
             <div class="block">
                 <a class="dl" href="#" data-dl="nfclaims" title="Download the data behind this section as a spreadsheet (CSV)">Download CSV</a>
                 <h3 id="nfClaimsTitle"></h3>
-                <div class="sub">Money the NFIP paid on building, contents and increased-cost-of-compliance claims, by the year the flood happened.</div>
+                <div class="sub">Money the NFIP paid on building, contents and increased-cost-of-compliance claims, by year.</div>
                 <div class="pills" id="nfAdjPills" style="margin-top:8px">
                     <button class="pill on" data-adj="1">Adjusted for inflation (2025 dollars)</button>
                     <button class="pill" data-adj="0">Not adjusted</button>
@@ -1036,7 +1064,7 @@ h1 .beta { font-family: "Public Sans", sans-serif; font-size: 13px; font-weight:
             <div class="block">
                 <a class="dl" href="#" data-dl="nfpolicies" title="Download the data behind this section as a spreadsheet (CSV)">Download CSV</a>
                 <h3 id="nfPolTitle"></h3>
-                <div class="sub">Policies in force on December 31 of each year, and on the latest date the data allow. Hover for coverage and premiums.</div>
+                <div class="sub">Policies in force on December 31 of each year.</div>
                 <div id="nfPolicies"></div>
                 <div class="note" id="nfPoliciesNote"></div>
             </div>
@@ -1044,8 +1072,13 @@ h1 .beta { font-family: "Public Sans", sans-serif; font-size: 13px; font-weight:
 
         <div class="block" style="margin-top:30px">
             <h3 id="nfTopTitle"></h3>
-            <div class="sub">Select a row to see that place. Follows the map measure and state chosen above.</div>
+            <div class="pills" id="nfTopGeo" style="margin-top:6px">
+                <button class="pill" data-tg="state">States</button>
+                <button class="pill on" data-tg="county">Counties</button>
+            </div>
+            <div class="sub">Select a row for details. Uses the map's measure and state.</div>
             <table class="bartable" id="nfTop"></table>
+            <div class="small" id="nfTopNote" style="margin-top:4px"></div>
             <button class="pill" id="nfTopAll" style="margin-top:8px">Show top 50</button>
         </div>
 
@@ -1060,12 +1093,12 @@ h1 .beta { font-family: "Public Sans", sans-serif; font-size: 13px; font-weight:
             <h3>A Guide to the National Flood Insurance Program</h3>
             <div class="sub">Key terms used on this page, and the program's status at the end of 2026.</div>
             <dl class="gloss">
-                <dt>NFIP</dt><dd>The National Flood Insurance Program, created by Congress in 1968 and run by FEMA. It sells flood insurance in communities that agree to manage building in flood-prone areas. Congress must renew its authority periodically; it lapsed from October 1 to November 12, 2025, and again for a few days in February 2026, and is now authorized through March 19, 2027.</dd>
+                <dt>NFIP</dt><dd>The National Flood Insurance Program, created by Congress in 1968 and run by FEMA. It sells flood insurance in communities that agree to manage development in flood-prone areas. Congress must renew its authority periodically; it lapsed from October 1 to November 12, 2025, and again for a few days in February 2026, and is now authorized through March 19, 2027.</dd>
                 <dt>Policy in force</dt><dd>A policy that is active on a given date. CRS counted about 4.5 million in August 2026, with more than $1.3 trillion in coverage.</dd>
                 <dt>Claims paid</dt><dd>Money the NFIP paid to policyholders for flood damage to buildings and contents, plus increased cost of compliance (help bringing a damaged building up to code, for example by elevating it).</dd>
                 <dt>High-risk zone (SFHA)</dt><dd>The Special Flood Hazard Area: land FEMA maps as having at least a 1% chance of flooding in a year (the &ldquo;100-year floodplain&rdquo;). Owners there with a federally backed mortgage must carry flood insurance.</dd>
                 <dt>Share of homes insured</dt><dd>FEMA's &ldquo;penetration rate&rdquo;: residential policies in force divided by the number of residential buildings, for the whole county and for the part inside the high-risk zone.</dd>
-                <dt>Repeatedly flooded properties</dt><dd>Properties with more than one NFIP claim. &ldquo;Repetitive loss&rdquo; means two claims over $1,000 within 10 years; &ldquo;severe repetitive loss&rdquo; generally means four or more claims over $5,000 each, or two or more that together exceed the building's value.</dd>
+                <dt>Repetitive flood loss properties</dt><dd>Properties with more than one NFIP claim. &ldquo;Repetitive loss&rdquo; means two claims over $1,000 within 10 years; &ldquo;severe repetitive loss&rdquo; generally means four or more claims over $5,000 each, or two or more that together exceed the building's value.</dd>
                 <dt>Risk Rating 2.0</dt><dd>FEMA's pricing method since October 2021 (April 2022 for existing policyholders), which sets premiums by each building's flood risk instead of by flood zone alone.</dd>
                 <dt>Community Rating System (CRS)</dt><dd>A voluntary program that discounts premiums by 5% to 45% in communities that go beyond FEMA's minimum floodplain rules.</dd>
                 <dt>Write Your Own</dt><dd>Private insurers that sell and service NFIP policies for a fee; the federal government keeps the risk.</dd>
@@ -1077,27 +1110,71 @@ h1 .beta { font-family: "Public Sans", sans-serif; font-size: 13px; font-weight:
             <p><strong>Notes:</strong> <span id="nfBuilt"></span> FEMA updates these datasets about once a month, so this page uses a summary file rebuilt from the OpenFEMA API instead of loading the 75 million policy records live.
             Claims come from <a href="https://www.fema.gov/openfema-data-page/nfip-redacted-claims-v3" target="_blank">NFIP Redacted Claims</a> and are counted by date of loss; FEMA notes the data do not show when payments were made. Dollars paid are building, contents and increased-cost-of-compliance payments.
             Policies come from <a href="https://www.fema.gov/openfema-data-page/nfip-redacted-policies-v3" target="_blank">NFIP Redacted Policies</a>, which start in 2009. A policy counts as in force on a date if it took effect on or before that date and ended after it, the method FEMA recommends; counts can differ from FEMA's official monthly reports. Coverage is building plus contents coverage; premium is the premium before fees and surcharges.
-            Share of homes insured comes from <a href="https://www.fema.gov/openfema-data-page/nfip-residential-penetration-rates-v1" target="_blank">NFIP Residential Penetration Rates</a>, and repeatedly flooded properties from <a href="https://www.fema.gov/openfema-data-page/nfip-multiple-loss-properties-v1" target="_blank">NFIP Multiple Loss Properties</a>; both are FEMA's current snapshot, not a history.
-            Records are placed in counties by FEMA's county code (claims) or the Census tract of the property (policies). Records without a usable county count in national and state totals only. The map uses 2020-era county lines, so Connecticut's new planning regions and a few recently changed Alaska areas may not appear on it but can still be searched.</p>
+            Share of homes insured comes from <a href="https://www.fema.gov/openfema-data-page/nfip-residential-penetration-rates-v1" target="_blank">NFIP Residential Penetration Rates</a>, and repetitive flood loss properties from <a href="https://www.fema.gov/openfema-data-page/nfip-multiple-loss-properties-v1" target="_blank">NFIP Multiple Loss Properties</a>; both are FEMA's current snapshot, not a history.
+            Records are placed in counties by FEMA's county code (claims) or the Census tract of the property (policies). Records without a usable county are counted in national and state totals only. The map uses 2020-era county lines, so Connecticut's new planning regions and a few recently changed Alaska areas may not appear on it but can still be searched.</p>
         </div>
+        </div>
+    </div>
+
+    <div class="panel" id="panel-factsheet">
+        <div class="feature fs-noprint">
+            <h2>Create a Fact Sheet <span class="alpha">Alpha</span></h2>
+            <p class="lede">Build a printable summary of FEMA data for one state, territory or county. This tool is in early testing, and its figures have not yet been checked.</p>
+        </div>
+        <div class="loading" id="fsLoading" style="display:none">Loading data for the fact sheet (household aid, Public Assistance and flood insurance files; this can take a minute)&hellip;</div>
+        <div class="error" id="fsError" style="display:none"></div>
+        <div id="fsBody" style="display:none">
+            <div class="fs-controls fs-noprint">
+                <div class="fs-row">
+                    <label for="fsPlace">Place</label>
+                    <input id="fsPlace" list="fsPlaceList" autocomplete="off" placeholder="Type a state or county, e.g. Harris County, Texas">
+                    <datalist id="fsPlaceList"></datalist>
+                    <label for="fsFrom" style="margin-left:14px">Years</label>
+                    <select id="fsFrom"></select> to <select id="fsTo"></select>
+                </div>
+                <div class="fs-row">
+                    <span class="fs-lab">Include</span>
+                    <label class="fs-check"><input type="checkbox" data-fs="decl" checked> Disaster declarations</label>
+                    <label class="fs-check"><input type="checkbox" data-fs="ia" checked> Individual Assistance</label>
+                    <label class="fs-check"><input type="checkbox" data-fs="pa" checked> Public Assistance</label>
+                    <label class="fs-check"><input type="checkbox" data-fs="nf" checked> Flood insurance</label>
+                </div>
+                <div class="fs-row">
+                    <span class="fs-lab">Show</span>
+                    <label class="fs-check"><input type="checkbox" data-fs="charts" checked> Charts</label>
+                    <label class="fs-check"><input type="checkbox" data-fs="tables" checked> Tables of disasters</label>
+                    <label class="fs-check"><input type="checkbox" data-fs="covid"> Include COVID-19 in Public Assistance</label>
+                </div>
+                <div class="fs-row">
+                    <span class="fs-lab">Dollars</span>
+                    <div class="pills" id="fsAdjPills" style="display:inline-flex;margin:0">
+                        <button class="pill on" data-adj="1">Adjusted for inflation (2025 dollars)</button>
+                        <button class="pill" data-adj="0">Not adjusted</button>
+                    </div>
+                </div>
+                <div class="fs-row">
+                    <button class="fs-btn" id="fsPrint">Print or save as PDF</button>
+                    <a class="dl" href="#" data-dl="factsheet" title="Download every number on this sheet as a spreadsheet (CSV)">Download CSV</a>
+                    <span class="small" id="fsStatus"></span>
+                </div>
+            </div>
+            <div id="fsSheet" class="fs-sheet"></div>
         </div>
     </div>
 
     <div class="panel" id="panel-about">
         <div class="feature">
             <h2>About OpenFEMA</h2>
-            <p class="lede">OpenFEMA is the Federal Emergency Management Agency's public data service. It publishes FEMA records on disaster declarations, aid to households and local governments, mitigation grants, flood insurance and more, free and with no sign-up. Every chart on this page is built from it. This guide explains how to get the data, what to watch out for, how the datasets connect, and what each dataset contains.</p>
+            <p class="lede">OpenFEMA is the Federal Emergency Management Agency's public data service. This guide describes OpenFEMA datasets, different approaches to accessing the data, and what each dataset contains.</p>
         </div>
-        <div class="fstats" id="abStats"></div>
 
         <div class="block" style="margin-top:40px">
-            <h3>Three Ways to Get the Data</h3>
-            <div class="sub">All three are free and need no account or key.</div>
+            <h3>Three Ways to Access OpenFEMA Data</h3>
             <table class="guide">
-                <tr><th>Way</th><th>What it is</th><th>Best for</th></tr>
-                <tr><td class="prog">Dataset pages</td><td>Each dataset has a page on fema.gov with a plain description, a list of every field (the &ldquo;data dictionary&rdquo;) and download links. The catalog below links to each one.</td><td>Reading what a field means before you use it.</td></tr>
-                <tr><td class="prog">Full-file downloads</td><td>Every dataset can be downloaded whole as CSV (opens in Excel), JSON or Parquet. Some files are very large: flood insurance policies run past 10 GB and will not open in Excel.</td><td>Small and medium datasets, or loading into R, Python or a database.</td></tr>
-                <tr><td class="prog">The API</td><td>A web address that returns just the rows and columns you ask for. You add instructions to the address: <code>$filter</code> picks rows, <code>$select</code> picks columns, <code>$orderby</code> sorts, <code>$top</code> sets how many rows (up to 10,000 per request) and <code>$skip</code> pages through the rest. Add <code>$format=csv</code> for a spreadsheet file. <div class="links">Example, the three most recent major disaster records for Texas counties: <a id="abExample" href="https://www.fema.gov/api/open/v2/DisasterDeclarationsSummaries?$filter=state%20eq%20'TX'%20and%20declarationType%20eq%20'DR'&amp;$select=disasterNumber,declarationDate,declarationTitle,designatedArea&amp;$orderby=declarationDate%20desc&amp;$top=3" target="_blank">open in your browser</a></div></td><td>Pulling a slice of a big dataset, or keeping a chart up to date, as this page does.</td></tr>
+                <tr><th>Way</th><th>What it is</th></tr>
+                <tr><td class="prog">Dataset pages</td><td>Each dataset has a page on fema.gov with a plain description, a list of every field (the &ldquo;data dictionary&rdquo;) and download links. A full list of datasets is below.</td></tr>
+                <tr><td class="prog">Full-file downloads</td><td>Every dataset can be downloaded whole as CSV (opens in Excel), JSON or Parquet.</td></tr>
+                <tr><td class="prog">The API</td><td>A web address that returns just the rows and columns you ask for. You add instructions to the address: <code>$filter</code> picks rows, <code>$select</code> picks columns, <code>$orderby</code> sorts, <code>$top</code> sets how many rows (up to 10,000 per request) and <code>$skip</code> pages through the rest. Add <code>$format=csv</code> for a spreadsheet file. <div class="links">Example, the three most recent major disaster records for Texas counties: <a id="abExample" href="https://www.fema.gov/api/open/v2/DisasterDeclarationsSummaries?$filter=state%20eq%20'TX'%20and%20declarationType%20eq%20'DR'&amp;$select=disasterNumber,declarationDate,declarationTitle,designatedArea&amp;$orderby=declarationDate%20desc&amp;$top=3" target="_blank">open in your browser</a></div></td></tr>
             </table>
             <p class="small" style="margin-top:10px">FEMA's own guides: <a href="https://www.fema.gov/about/openfema/api" target="_blank">API documentation</a>, <a href="https://www.fema.gov/about/openfema/faq" target="_blank">frequently asked questions</a> and <a href="https://www.fema.gov/about/openfema/terms-conditions" target="_blank">terms and conditions</a>, including how FEMA asks you to cite the data.</p>
         </div>
@@ -1105,25 +1182,24 @@ h1 .beta { font-family: "Public Sans", sans-serif; font-size: 13px; font-weight:
         <div class="block" style="margin-top:40px">
             <h3>Things to Know Before You Use It</h3>
             <dl class="gloss" style="grid-template-columns:190px 1fr">
-                <dt>It is raw working data</dt><dd>Most datasets come straight from FEMA's operating systems. FEMA describes many of them as &ldquo;raw, unedited&rdquo; and subject to a small amount of human error. Dollar figures are not FEMA's official financial statements.</dd>
-                <dt>Numbers change</dt><dd>FEMA updates and corrects records all the time. Aid for a recent disaster keeps growing for months. Note the date you pulled the data whenever you cite a number.</dd>
+                <dt>It is raw working data</dt><dd>Most datasets come straight from FEMA's operating systems. FEMA describes many of them as &ldquo;raw, unedited&rdquo; and subject to human error. Dollar figures are not FEMA's official financial statements.</dd>
+                <dt>Numbers change</dt><dd>FEMA updates and corrects records on an ongoing basis.</dd>
                 <dt>Coverage differs by dataset</dt><dd>Declarations go back to 1953, but most aid data starts in 1998 or 2002, and flood policies start in 2009. Older records are often less complete. The catalog lists each dataset's years.</dd>
-                <dt>Update schedules differ</dt><dd>Some datasets refresh every few minutes; others monthly, yearly or only now and then. The catalog shows FEMA's stated schedule and the date each one was last refreshed.</dd>
+                <dt>Update schedules differ</dt><dd>Some datasets refresh every few minutes; others monthly, yearly or only occasionally. The catalog shows FEMA's stated schedule and the date each one was last refreshed.</dd>
                 <dt>Personal details are removed</dt><dd>Files about households, claims and policies have names and addresses taken out, and locations are generalized (for example, to a ZIP code, census tract or rounded coordinates). Some files are summaries rather than individual records.</dd>
-                <dt>Versions get retired</dt><dd>When FEMA changes a dataset's layout it publishes a new version (v1, v2, v3) and later shuts the old one off. Use the newest version; the catalog flags any version with a shut-off date.</dd>
-                <dt>Read the field list</dt><dd>Field names can be misleading. For example, a &ldquo;declaration request date&rdquo; before 1973 is just a copy of the decision date, and older records often mark every program as declared by default. The data dictionary on each dataset page is the best defense.</dd>
+                <dt>Versions get retired</dt><dd>When FEMA changes a dataset's layout it publishes a new version (v1, v2, v3). The catalog flags any version with a shut-off date.</dd>
+                <dt>Read the field list</dt><dd>Field names in FEMA datasets can be misleading. For example, a &ldquo;declaration request date&rdquo; before 1973 is just a copy of the decision date, and older records often mark every program as declared by default. Refer to the data dictionary on each dataset.</dd>
             </dl>
         </div>
 
         <div class="block" style="margin-top:40px">
             <h3>How the Datasets Connect</h3>
-            <div class="sub">To combine two datasets you need a field they share. These are the main ones.</div>
             <table class="guide">
                 <tr><th>Shared field</th><th>What it is</th><th>Links</th></tr>
                 <tr><td class="prog">Disaster number<span class="abbr">disasterNumber</span></td><td>The number FEMA gives each declaration, such as 4332 for Hurricane Harvey in Texas. It is the main key across FEMA data. A version with the type and state, such as DR-4332-TX, appears as <code>femaDeclarationString</code>.</td><td>Declarations, household aid, Public Assistance, HMGP, mission assignments, some flood claims.</td></tr>
-                <tr><td class="prog">Declaration type<span class="abbr">DR &middot; EM &middot; FM</span></td><td>DR is a major disaster, EM an emergency, FM a fire management grant. Major disasters open the most kinds of aid.</td><td>All declaration datasets.</td></tr>
-                <tr><td class="prog">State and county codes<span class="abbr">FIPS</span></td><td>Standard Census Bureau codes for states and counties. Some FEMA files use them; others give only county names, which have to be matched by hand (this page does that for household aid).</td><td>Declaration summaries, flood insurance, Census and other outside data.</td></tr>
-                <tr><td class="prog">Application and project IDs</td><td>Public Assistance uses applicant IDs and project numbers; mitigation grants use a subapplication ID.</td><td>The several Public Assistance files with each other; the several mitigation files with each other.</td></tr>
+                <tr><td class="prog">Declaration type<span class="abbr">DR &middot; EM &middot; FM</span></td><td>DR is a major disaster, EM an emergency, FM a fire management grant.</td><td>All declaration datasets.</td></tr>
+                <tr><td class="prog">State and county codes<span class="abbr">FIPS</span></td><td>Standard Census Bureau codes for states and counties. Some FEMA files use them; others give only county names.</td><td>Declaration summaries, flood insurance, Census and other outside data.</td></tr>
+                <tr><td class="prog">Application and project IDs</td><td>Public Assistance uses applicant IDs and project numbers; mitigation grants use a subapplication ID.</td><td>The several Public Assistance files with each other; the several Mitigation files with each other.</td></tr>
                 <tr><td class="prog">NFIP community number</td><td>The ID of each city, county or tribe that takes part in the flood insurance program.</td><td>Community status, flood claims and policies, mitigation applications.</td></tr>
             </table>
         </div>
@@ -1131,7 +1207,7 @@ h1 .beta { font-family: "Public Sans", sans-serif; font-size: 13px; font-weight:
         <div class="block" style="margin-top:44px">
             <a class="dl" href="#" data-dl="abcatalog" title="Download the data behind this section as a spreadsheet (CSV)">Download CSV</a>
             <h3 id="abCatTitle">Dataset Catalog</h3>
-            <div class="sub">Every dataset OpenFEMA publishes, loaded live from FEMA's own list. Click a name for its page on fema.gov, or &ldquo;FEMA's description&rdquo; for the full text.</div>
+            <div class="sub">Every dataset OpenFEMA publishes, loaded live from FEMA's own list.</div>
             <div class="pills" id="abTheme" style="margin-top:6px"></div>
             <input id="abSearch" type="search" placeholder="Search datasets, e.g. claims, county, appeals" autocomplete="off" style="width:min(340px,100%);padding:5px 8px;font:inherit;font-size:13px;border:1px solid #bbb;background:#fff;margin:2px 0 10px">
             <div class="loading" id="abLoading">Loading the dataset list from OpenFEMA&hellip;</div>
@@ -1150,9 +1226,6 @@ h1 .beta { font-family: "Public Sans", sans-serif; font-size: 13px; font-weight:
             <a href="https://www.fema.gov/api/open/v1/DeclarationDenials" target="_blank">https://www.fema.gov/api/open/v1/DeclarationDenials</a> (denied requests);
             <a href="https://www.fema.gov/api/open/v1/FemaWebDisasterSummaries" target="_blank">https://www.fema.gov/api/open/v1/FemaWebDisasterSummaries</a> (aid totals);
             <a href="https://www.fema.gov/api/open/v2/DisasterDeclarationsSummaries" target="_blank">https://www.fema.gov/api/open/v2/DisasterDeclarationsSummaries</a> (which approvals were requested by Tribal Nations);
-            <a href="https://www.fema.gov/api/open/v3/HazardMitigationGrantProgramDisasterSummaries" target="_blank">https://www.fema.gov/api/open/v3/HazardMitigationGrantProgramDisasterSummaries</a> (HMGP money by disaster);
-            <a href="https://www.fema.gov/api/open/v2/HmaSubapplications" target="_blank">https://www.fema.gov/api/open/v2/HmaSubapplications</a> (mitigation grant applications);
-            <a href="https://www.fema.gov/api/open/v1/HmaSubapplicationsFinancialTransactions" target="_blank">https://www.fema.gov/api/open/v1/HmaSubapplicationsFinancialTransactions</a> (mitigation obligations by date);
             <a href="https://www.fema.gov/api/open/v2/RegistrationIntakeIndividualsHouseholdPrograms" target="_blank">https://www.fema.gov/api/open/v2/RegistrationIntakeIndividualsHouseholdPrograms</a> (household aid by disaster and county);
             <a href="https://www.fema.gov/api/open/v2/HousingAssistanceOwners" target="_blank">https://www.fema.gov/api/open/v2/HousingAssistanceOwners</a> and <a href="https://www.fema.gov/api/open/v2/HousingAssistanceRenters" target="_blank">https://www.fema.gov/api/open/v2/HousingAssistanceRenters</a> (homeowners and renters, loaded for one disaster at a time);
             <a href="https://www.fema.gov/api/open/v1/DataSets" target="_blank">https://www.fema.gov/api/open/v1/DataSets</a> (the dataset catalog on the About OpenFEMA tab);
@@ -1160,7 +1233,10 @@ h1 .beta { font-family: "Public Sans", sans-serif; font-size: 13px; font-weight:
             The Flood Insurance tab uses a summary file rebuilt from these endpoints: <a href="https://www.fema.gov/api/open/v3/NfipClaims" target="_blank">https://www.fema.gov/api/open/v3/NfipClaims</a> (claims);
             <a href="https://www.fema.gov/api/open/v3/NfipPolicies" target="_blank">https://www.fema.gov/api/open/v3/NfipPolicies</a> (policies);
             <a href="https://www.fema.gov/api/open/v1/NfipResidentialPenetrationRates" target="_blank">https://www.fema.gov/api/open/v1/NfipResidentialPenetrationRates</a> (share of homes insured);
-            <a href="https://www.fema.gov/api/open/v1/NfipMultipleLossProperties" target="_blank">https://www.fema.gov/api/open/v1/NfipMultipleLossProperties</a> (repeatedly flooded properties); the build date is shown on that tab.
+            <a href="https://www.fema.gov/api/open/v1/NfipMultipleLossProperties" target="_blank">https://www.fema.gov/api/open/v1/NfipMultipleLossProperties</a> (repetitive flood loss properties); the build date is shown on that tab.
+            The Hazard Mitigation tab uses a summary file rebuilt from <a href="https://www.fema.gov/api/open/v3/HazardMitigationGrantProgramDisasterSummaries" target="_blank">https://www.fema.gov/api/open/v3/HazardMitigationGrantProgramDisasterSummaries</a> (HMGP money by disaster);
+            <a href="https://www.fema.gov/api/open/v2/HmaSubapplications" target="_blank">https://www.fema.gov/api/open/v2/HmaSubapplications</a> (mitigation grant applications);
+            <a href="https://www.fema.gov/api/open/v1/HmaSubapplicationsFinancialTransactions" target="_blank">https://www.fema.gov/api/open/v1/HmaSubapplicationsFinancialTransactions</a> (mitigation obligations by date); the build date is shown on that tab.
             Inflation adjustment uses the Consumer Price Index for All Urban Consumers (CPI-U, annual averages) from the Bureau of Labor Statistics, via <a href="https://fred.stlouisfed.org/series/CPIAUCSL" target="_blank">FRED</a>. Per-person figures use 2020 Census resident population for states, DC and Puerto Rico, and the 2020 Island Areas Census for Guam, the U.S. Virgin Islands, American Samoa and the Northern Mariana Islands (U.S. Census Bureau).
             Disaster names are shortened for display: FEMA's capital letters are changed to title case, and region codes, state abbreviations and trailing dates are removed from denial names (for example, &ldquo;R5 MN JULY 2026 FLOODING&rdquo; is shown as &ldquo;July 2026 Flooding&rdquo;). FEMA's original names are included in the CSV downloads.</p>
         <p><strong>* Data disclaimer.</strong> This dashboard pulls data directly from the OpenFEMA API and findings will change as the records are updated. Users citing this dashboard should verify findings against <a href="https://www.fema.gov/about/openfema/data-sets" target="_blank">FEMA's original datasets</a>. This product uses the Federal Emergency Management Agency's OpenFEMA API, but is not endorsed by FEMA. The Federal Government or FEMA cannot vouch for the data or analyses derived from these data after the data have been retrieved from the Agency's website(s).</p>
@@ -1853,25 +1929,23 @@ function loadHM() {
     if (hmLoaded) return hmLoaded;
     hmLoaded = (async () => {
         await declReady;
-        const [sum, apps, fin] = await Promise.all([
-            fetchAll('v3', 'HazardMitigationGrantProgramDisasterSummaries', { $select: 'disasterNumber,programAbbreviation,declarationDate,declarationTitle,disasterState,lockInCeilingProject,totalProjectFundsObligation' }),
-            fetchCSV('v2', 'HmaSubapplications', 'subapplicationIdentifier,program,fiscalYear,subapplicantStateAbbreviation,status,subapplicationType,primaryActivity,federalShareAmount,totalObligatedAmount'),
-            fetchCSV('v1', 'HmaSubapplicationsFinancialTransactions', 'subapplicationIdentifier,transactionType,transactionDate,amount'),
-        ]);
-        hmgp = sum.filter(d => d.declarationDate).map(d => ({ num: d.disasterNumber, prog: d.programAbbreviation, date: d.declarationDate.slice(0, 10), year: +d.declarationDate.slice(0, 4),
-            title: d.declarationTitle, stateName: d.disasterState, code: stateCode(d.disasterState), ceiling: +d.lockInCeilingProject || 0, obligated: +d.totalProjectFundsObligation || 0 }));
-        hmApps = apps.map(d => ({ prog: HM_PROG[d.program] || 'Other', program: d.program, fy: +d.fiscalYear || null, code: d.subapplicantStateAbbreviation || '',
-            status: d.status || 'Not Provided', group: HM_STATUS[d.status] || 'Unknown', type: d.subapplicationType, activity: d.primaryActivity || 'Not listed',
-            fed: +d.federalShareAmount || 0, obligated: +d.totalObligatedAmount || 0 }));
-        const progById = new Map(apps.map(d => [d.subapplicationIdentifier, HM_PROG[d.program] || 'Other']));
+        // FEMA's API can stall for minutes on some pages of these datasets, so the tab reads a summary file
+        // built by scripts/hm/build_hm_summary.py (like the NFIP and PA tabs) instead of downloading them live.
+        if (!window.HM_SUMMARY) await loadScript('data/hm-summary.js');
+        const S = window.HM_SUMMARY, D = S.dicts;
+        // Tribal Nations' own declarations (tribe is the recipient) are kept out of state totals and shown as one 'TRIBAL' group.
+        const tribalDN = new Set(declarations.filter(d => d.tribal).map(d => d.disasterNumber));
+        hmgp = S.hmgp.map(([num, prog, date, title, stateName, ceiling, obligated]) => ({ num, prog, date, year: +date.slice(0, 4),
+            title, stateName, code: tribalDN.has(num) ? 'TRIBAL' : stateCode(stateName), ceiling, obligated }));
+        hmApps = S.apps.map(([p, fy, st, status, type, act, fed, obligated]) => ({ prog: HM_PROG[D.program[p]] || 'Other', program: D.program[p], fy: fy || null, code: D.state[st] || '',
+            status: D.status[status] || 'Not Provided', group: HM_STATUS[D.status[status]] || 'Unknown', type: D.type[type], activity: D.activity[act] || 'Not listed', fed, obligated }));
         // State for each project: the subapplicant's state; when blank, the state of the disaster named in the project number (e.g. DR-4308-...).
         const declState = new Map(declarations.map(d => [d.disasterNumber, d.stateCode]));
-        const stateById = new Map(apps.map(d => { const m = /^(?:DR|FM|EM)-(\d+)/.exec(d.subapplicationIdentifier || '');
-            return [d.subapplicationIdentifier, d.subapplicantStateAbbreviation || (m && declState.get(+m[1])) || '']; }));
-        const txRows = fin.map(d => { const t = (d.transactionDate || '').slice(0, 10); if (!t) return null;
-            const y = +t.slice(0, 4), fy = y + (+t.slice(5, 7) >= 10 ? 1 : 0);
-            return { fy, date: t, type: d.transactionType, prog: progById.get(d.subapplicationIdentifier) || 'Other', code: stateById.get(d.subapplicationIdentifier) || '', amount: +d.amount || 0 }; })
-            .filter(d => d && d.fy >= 1989 && d.fy <= new Date().getFullYear() + 1);
+        const txRows = S.tx.map(([fy, pay, p, st, dn, amount]) => ({ fy, type: pay ? 'PAYMENT' : 'OTHER', prog: p < 0 ? 'Other' : HM_PROG[D.program[p]] || 'Other',
+            code: dn && tribalDN.has(dn) ? 'TRIBAL' : D.state[st] || (dn && declState.get(dn)) || '', amount }))
+            .filter(d => d.fy >= 1989 && d.fy <= new Date().getFullYear() + 1);
+        const b = new Date(S.built), ref = k => S.refreshed[k] ? new Date(S.refreshed[k]).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : 'unknown';
+        $('hmBuilt').textContent = `Summary built ${b.toLocaleString('en-US', { timeZone: 'America/New_York', month: 'long', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' })} ET from FEMA data last refreshed ${ref('HmaSubapplications')} (applications), ${ref('HmaSubapplicationsFinancialTransactions')} (transactions) and ${ref('HazardMitigationGrantProgramDisasterSummaries')} (HMGP summaries).`;
         hmSpendRows = txRows.filter(d => d.type !== 'PAYMENT');
         hmPayRows = txRows.filter(d => d.type === 'PAYMENT');
         hmSetup();
@@ -1881,7 +1955,7 @@ function loadHM() {
     })().catch(err => {
         $('hmLoading').style.display = 'none';
         $('hmError').style.display = 'block';
-        $('hmError').textContent = 'Could not load hazard mitigation data from OpenFEMA (' + err.message + '). Please try again later.';
+        $('hmError').textContent = 'Could not load the hazard mitigation summary file (' + err.message + ').';
         hmLoaded = null;
     });
     return hmLoaded;
@@ -1928,7 +2002,7 @@ function hmMapRows() {
     hmUnplaced = { committed: com.get('') || 0, paid: paid.get('') || 0 };
     const codes = new Set([...com.keys(), ...paid.keys()].filter(Boolean));
     return [...codes].map(code => { const pop = POP2020[code] || null, c = com.get(code) || 0, p = paid.get(code) || 0;
-        return { code, name: stateNames.get(code) || code, committed: c, paid: p, pop,
+        return { code, name: code === 'TRIBAL' ? 'Tribal Nations' : stateNames.get(code) || code, committed: c, paid: p, pop,
             committedPer: pop ? c / pop : null, paidPer: pop ? p / pop : null }; })
         .sort((a, b) => b.committed - a.committed);
 }
@@ -1941,7 +2015,7 @@ function renderHMMap() {
     const paidMode = hmMap.measure === 'paid', what = paidMode ? 'Paid Out' : 'Committed';
     const span = `FY${hmMap.from}\u2013FY${hmMap.to}`, partial = hmMap.to === d3.max(hmSpendRows, d => d.fy);
     $('hmMapTitle').textContent = `Mitigation Money ${what} by State${hmMap.per ? ', Per Person' : ''}, ${span}` + (hmAdj ? ` (${CPI_BASE} Dollars)` : '');
-    $('hmMapSub').textContent = (paidMode ? 'Money FEMA paid out to mitigation projects' : 'Money FEMA committed (obligated) to mitigation projects, minus money taken back,') +
+    $('hmMapSub').textContent = (paidMode ? 'Money FEMA paid out to mitigation projects' : 'Money FEMA committed (obligated) to mitigation projects, minus money taken back (deobligated),') +
         ` in all programs, by the state where the project is${hmMap.per ? ', divided by 2020 Census population' : ''}. Federal fiscal years` + (partial ? `; FY${hmMap.to} is not over.` : '.');
     const payFrom = d3.min(hmPayRows.filter(d => d.amount > 0), d => d.fy);
     const payTot = d3.sum(hmPayRows, d => d.amount), comTot = d3.sum(hmSpendRows, d => d.amount);
@@ -1965,28 +2039,26 @@ function renderHMMap() {
         .on('mousemove', (ev, f) => { const c = byFips.get(f.id); showTip(tip(byCode.get(c), stateNames.get(c) || f.properties.name), ev); })
         .on('mouseleave', hideTip).on('click', (ev, f) => { hideTip(); pick(byFips.get(f.id)); });
     // Territories and freely associated states: tiles below the map, same colors.
-    const TILES = ['PR', 'VI', 'GU', 'MP', 'AS', 'FM', 'MH', 'PW'].filter(c => byCode.has(c));
+    const TILES = ['PR', 'VI', 'GU', 'MP', 'AS', 'FM', 'MH', 'PW', 'TRIBAL'].filter(c => byCode.has(c));
     const tg = svg.append('g').attr('transform', `translate(10, ${VB_H - 66})`);
-    tg.append('text').attr('x', 0).attr('y', 0).attr('font-size', 13).attr('fill', '#555').text('Territories and freely associated states');
+    tg.append('text').attr('x', 0).attr('y', 0).attr('font-size', 13).attr('fill', '#555').text('Territories, freely associated states and Tribal Nations');
     const t = tg.selectAll('g.tile').data(TILES).join('g').attr('class', 'tile').attr('transform', (c, i) => `translate(${i * 62}, 10)`);
     t.append('rect').attr('class', 'map-state').attr('width', 54).attr('height', 40).attr('fill', c => fill(byCode.get(c)))
-        .on('mousemove', (ev, c) => showTip(tip(byCode.get(c), stateNames.get(c) || c), ev)).on('mouseleave', hideTip).on('click', (ev, c) => { hideTip(); pick(c); });
+        .on('mousemove', (ev, c) => showTip(tip(byCode.get(c), c === 'TRIBAL' ? 'Tribal Nations (their own disaster declarations)' : stateNames.get(c) || c), ev)).on('mouseleave', hideTip).on('click', (ev, c) => { hideTip(); pick(c); });
     t.append('text').attr('x', 27).attr('y', 25).attr('text-anchor', 'middle').attr('font-size', 13).attr('font-weight', 700).style('pointer-events', 'none')
-        .attr('fill', c => { const v = byCode.get(c) ? hmMapVal(byCode.get(c)) : null; return v !== null && v > 0 && color.range().indexOf(color(v)) >= 4 ? '#fff' : '#222'; }).text(c => c);
+        .attr('fill', c => { const v = byCode.get(c) ? hmMapVal(byCode.get(c)) : null; return v !== null && v > 0 && color.range().indexOf(color(v)) >= 4 ? '#fff' : '#222'; }).text(c => c === 'TRIBAL' ? 'Tribes' : c);
 
     const th = color.quantiles(), lows = [d3.min(vals) ?? 0, ...th];
     $('hmMapRamp').innerHTML = `<span>${hmMap.per ? 'Per person' : 'Total'}</span>` + color.range().map((c, i) =>
         `<span style="display:inline-flex;flex-direction:column;align-items:center"><i style="display:block;width:34px;height:10px;background:${c}"></i><span style="font-size:10px">${hmMapFmt(lows[i])}</span></span>`).join('') +
-        `<span style="display:inline-flex;flex-direction:column;align-items:center"><i style="display:block;width:34px;height:10px;background:#f7f7f7;border:1px solid #ddd"></i><span style="font-size:10px">none</span></span>` +
-        `<span style="font-size:11px">Each color holds about the same number of places.</span>`;
+        `<span style="display:inline-flex;flex-direction:column;align-items:center"><i style="display:block;width:34px;height:10px;background:#f7f7f7;border:1px solid #ddd"></i><span style="font-size:10px">none</span></span>`;
     const unplaced = paidMode ? hmUnplaced.paid : hmUnplaced.committed;
-    $('hmMapNote').textContent = `How states are assigned: each project counts in the state FEMA lists for the applicant. For about 6,100 older projects that field is blank, ` +
+    $('hmMapNote').innerHTML = `How states are assigned: each project counts in the state FEMA lists for the applicant. For about 6,100 older projects that field is blank, ` +
         `and the state comes from the disaster named in the project number (for example, DR-4308 is a California disaster). ` +
-        `Money that still can't be placed (${money(unplaced) || '$0'} in this view) is left off the map. Tribal projects count in the state where the tribe is. ` +
+        `Money that still can't be placed (${money(unplaced) || '$0'} in this view) is left off the map. Projects under a Tribal Nation's own disaster declaration are shown as Tribes, not in a state. Tribes can also receive money through a state's declaration or apply to the yearly competitions; FEMA's data does not mark those, so they stay in state totals. <a href="https://www.urban.org/stories/indigenous-communities-tribes-disaster-risks-recovery-resilience" target="_blank">Urban Institute research on tribes and disasters</a>. ` +
         `Projects that cover a whole state or several counties count once, in their state. Per-person figures use 2020 Census population; ` +
         `the Federated States of Micronesia, the Marshall Islands and Palau have no Census count and show n/a. ` +
-        `Committed money is FEMA's obligations (awards and amendments) minus deobligations, by transaction date, the same measure as the chart above. ` +
-        `Click a state to choose it in the explorer below.`;
+        `Committed money is FEMA's obligations (awards and amendments) minus deobligations, by transaction date, the same measure as the chart above. `;
 }
 
 /* ---------- spending by fiscal year ---------- */
@@ -2023,7 +2095,7 @@ function renderHMSpend() {
     const card = (k, v, cmp) => `<div class="fstat"><div class="k">${k}</div><div class="v ok">${v}</div><div class="cmp">${cmp}</div></div>`;
     $('hmTopStats').innerHTML =
         card(`Total, FY${SPEND_FROM}\u2013FY${lastFull.fy}`, money(tot), `Obligated to mitigation grants, ${unit}`) +
-        card('Awarded after a disaster', Math.round(100 * d3.sum(full, d => d.HMGP) / tot) + '%', 'Share through HMGP, which follows a declared disaster or fire') +
+        card('Awarded after a disaster', Math.round(100 * d3.sum(full, d => d.HMGP) / tot) + '%', 'Share through HMGP, which follows a declared disaster') +
         card('Average per year', money(avg), `FY${SPEND_FROM}\u2013FY${lastFull.fy}`) +
         card(`FY${lastFull.fy}`, money(lastFull.total), `Most recent full fiscal year; FY${lastFull.fy - 1}: <b>${money(by[lastFull.fy - 1])}</b>`);
     $('hmTopNote').textContent = `Federal money committed to grants, minus money taken back. Fiscal years run October to September. FY${data[data.length - 1].fy} is not over and is left out of these figures.`;
@@ -2033,7 +2105,7 @@ function renderHMSpend() {
         (hmAdj ? `Adjusted with the Consumer Price Index (CPI-U); FY${CPI_BASE + 1} and later use ${CPI_BASE} prices. ` : '') +
         `The chart starts in FY${SPEND_FROM}, the first year all programs appear in FEMA's transaction data. HMGP records go back to FY1991, but FMA and PDM, which began in the late 1990s and early 2000s, have no transactions before FY${SPEND_FROM}, so earlier totals would be incomplete.`;
 }
-function renderHMExplore() { renderHMMoney(); renderHMMoneyStates(); renderHMApps(); renderHMOutcomes(); renderHMTypes(); renderHMAppStates(); }
+function renderHMExplore() { renderHMMoney(); renderHMMoneyStates(); renderHMApps(); renderHMTypes(); renderHMAppStates(); }
 
 /* ---------- feature: declarations with and without HMGP ---------- */
 function hmDeclRows() { return declarations.filter(d => d.declarationType === 'Major Disaster' && d.declarationDate).map(d => ({ date: d.declarationDate.slice(0, 10), hm: !!d.hmProgramDeclared, num: d.disasterNumber, state: d.stateName, name: titleCase(d.disasterName) })); }
@@ -2052,16 +2124,15 @@ function renderHMFeature() {
     const s = hmFeatureStats();
     const fmtDay = iso => new Date(iso + 'T12:00:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
     const pct = (a, b) => b ? (100 * a / b).toFixed(0) + '%' : 'n/a';
-    $('hmLede').textContent = `The Hazard Mitigation Grant Program (HMGP) gives a state money to reduce future damage after a major disaster, but only when the disaster declaration includes it. ` +
-        `Of the ${fmtInt(s.t2n)} major disasters declared since January 20, 2025, ${fmtInt(s.t2hm)} included HMGP. ` +
-        `The last one that did was declared on ${fmtDay(s.lastHM)}; none of the ${fmtInt(s.after)} declared since then has. Under Biden, ${fmtInt(s.bdhm)} of ${fmtInt(s.bdn)} did.`;
+    $('hmLede').textContent = `The Hazard Mitigation Grant Program (HMGP) gives states money to reduce future damage after a major disaster, but only when the disaster declaration includes it. ` +
+        `Of the ${fmtInt(s.t2n)} major disasters declared since the beginning of the 2nd Trump Administration, only ${fmtInt(s.t2hm)} included HMGP. ` +
+        `The last one that did was declared on ${fmtDay(s.lastHM)}. Under Biden, ${fmtInt(s.bdhm)} of ${fmtInt(s.bdn)} declared disasters included HMGP.`;
     const card = (k, v, cls, cmp) => `<div class="fstat"><div class="k">${k}</div><div class="v ${cls}">${v}</div><div class="cmp">${cmp}</div></div>`;
     $('hmStats').innerHTML =
         card('Major disasters that included HMGP', pct(s.t2hm, s.t2n), 'deny', `${fmtInt(s.t2hm)} of ${fmtInt(s.t2n)}<br>Biden <b>${pct(s.bdhm, s.bdn)}</b>`) +
         card('Declared without HMGP since the last one', fmtInt(s.after), 'deny', `Last with HMGP<br><b>${fmtDay(s.lastHM)}</b>`) +
         card('HMGP money made available', money(s.ceilT2) || '$0', 'ok', `Disasters declared since Jan. 20, 2025<br>Biden <b>${money(s.ceilBd)}</b>`) +
         card('HMGP made available per year', money(s.ceilT2 / s.yrsT2) || '$0', 'ok', `Second Trump administration<br>Biden <b>${money(s.ceilBd / s.yrsBd)}</b>`);
-    hmMonths();
 }
 function hmMonthData() {
     const rows = hmDeclRows().filter(r => r.date >= '2021-01-01');
@@ -2120,7 +2191,7 @@ function renderHMMoney() {
 }
 function hmMoneyStateRows() {
     return d3.rollups(hmgp.filter(d => d.year >= hm.from && d.year <= hm.to && d.code), v => ({ disasters: v.length, available: d3.sum(v, d => d.ceiling), obligated: d3.sum(v, d => d.obligated) }), d => d.code)
-        .map(([code, s]) => ({ code, name: stateNames.get(code) || code, ...s, share: s.available ? Math.min(s.obligated / s.available, 1) : null }))
+        .map(([code, s]) => ({ code, name: code === 'TRIBAL' ? 'Tribal Nations' : stateNames.get(code) || code, ...s, share: s.available ? Math.min(s.obligated / s.available, 1) : null }))
         .sort((a, b) => b.available - a.available);
 }
 function renderHMMoneyStates() {
@@ -2128,7 +2199,7 @@ function renderHMMoneyStates() {
     $('hmMoneyStatesTitle').textContent = `${hm.moneyAll ? `All ${rows.length} States and Territories` : 'Top 10 States and Territories'} by HMGP Money Available, ${hmSpan()}`;
     $('hmMoneyAll').textContent = hm.moneyAll ? 'Show top 10' : `Show all ${rows.length}`;
     $('hmMoneyStates').innerHTML = `<tr><th></th><th>State</th><th class="num">Disasters</th><th class="num">Made available</th><th class="num">Obligated</th><th>Share obligated</th><th class="num"></th></tr>` +
-        shown.map((r, i) => `<tr class="click ${r.code === hm.state ? 'sel' : ''}" data-code="${esc(r.code)}"><td class="rank">${i + 1}</td><td class="name">${esc(r.name)}</td>
+        shown.map((r, i) => `<tr class="${r.code === 'TRIBAL' ? '' : 'click'} ${r.code === hm.state ? 'sel' : ''}" data-code="${esc(r.code)}"><td class="rank">${i + 1}</td><td class="name">${esc(r.name)}</td>
             <td class="num soft">${fmtInt(r.disasters)}</td><td class="num">${money(r.available) || '$0'}</td><td class="num soft">${money(r.obligated) || '$0'}</td>
             <td class="barcell"><div class="bar"><span style="width:${(100 * (r.share ?? 0)).toFixed(1)}%"></span></div></td>
             <td class="num">${r.share === null ? 'n/a' : Math.round(r.share * 100) + '%'}</td></tr>`).join('');
@@ -2237,7 +2308,7 @@ function loadIA() {
         iaSetup();
         $('iaLoading').style.display = 'none';
         $('iaBody').style.display = 'block';
-        renderIA();
+        if ($('panel-ia').classList.contains('on')) renderIA();
     })().catch(err => {
         $('iaLoading').style.display = 'none';
         $('iaError').style.display = 'block';
@@ -2362,14 +2433,14 @@ function renderIAStats() {
     const card = (k, v, cmp) => `<div class="fstat"><div class="k">${k}</div><div class="v ok">${v}</div><div class="cmp">${cmp}</div></div>`;
     const big = [...IA.dis.values()].sort((a, b) => b.ihp * iaAdjF(b.year || 2025) - a.ihp * iaAdjF(a.year || 2025))[0];
     $('iaStats').innerHTML =
-        card(`Aid approved, ${IA_FIRST_YEAR}\u2013${IA.maxYear}`, money(tot), ia.adj ? `${CPI_BASE} dollars` : 'Not adjusted for inflation') +
+        card(`IHP aid approved, ${IA_FIRST_YEAR}\u2013${IA.maxYear}`, money(tot), ia.adj ? `${CPI_BASE} dollars` : 'Not adjusted for inflation') +
         card('Households that applied', fmtInt(reg), `Across ${fmtInt([...IA.dis.values()].filter(D => D.reg && D.year).length)} disasters`) +
         card('Approval rate', pctFmt(elig / reg), `${fmtInt(elig)} households approved for some aid`) +
         card('Largest disaster', big ? titleCase(big.name).replace(/^Hurricane /, '') : '', big ? `${big.state}, ${big.year}: <b>${money(big.ihp * iaAdjF(big.year))}</b>` : '');
     $('iaStatsNote').textContent = 'Individuals and Households Program money approved for disasters declared since 2002. Approval means FEMA found a household eligible for at least some aid.';
 }
 function renderIAYears() {
-    $('iaYearsTitle').textContent = `Household Aid Approved by Year, ${IA_FIRST_YEAR}\u2013${IA.maxYear}` + (ia.adj ? ` (${CPI_BASE} Dollars)` : '');
+    $('iaYearsTitle').textContent = `IHP Aid Approved by Year Declared, ${IA_FIRST_YEAR}\u2013${IA.maxYear}` + (ia.adj ? ` (${CPI_BASE} Dollars)` : '');
     const data = iaYearRows([...IA.places.values()]);
     const W = $('iaYears').clientWidth || 790, H = 270, M = { t: 24, r: 8, b: 24, l: 52 };
     const x = d3.scaleBand().domain(data.map(d => d.year)).range([M.l, W - M.r]).padding(0.15);
@@ -2386,7 +2457,7 @@ function renderIAYears() {
     data.slice().sort((a, b) => b.ihp - a.ihp).slice(0, 3).forEach(r => { const D = [...IA.dis.values()].filter(D => D.year === r.year).sort((a, b) => b.ihp - a.ihp)[0]; if (!D) return;
         svg.append('text').attr('x', x(r.year) + x.bandwidth() / 2).attr('y', y(r.ha + r.ona) - 5).attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', '#333').text(titleCase(D.name).replace(/^Hurricane /, '').split(' ')[0]); });
     svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${y(0)})`).call(d3.axisBottom(x).tickValues(data.filter(d => d.year % 4 === 2).map(d => d.year)).tickSizeOuter(0));
-    $('iaYearsNote').textContent = `Labels name the costliest disaster in the three largest years. ${IA.maxYear} is not over and is shown lighter; recent disasters are still being processed. ` + (ia.adj ? 'Adjusted with the Consumer Price Index (CPI-U); years after 2025 use 2025 prices.' : '');
+    $('iaYearsNote').textContent = `Amounts are aid FEMA approved, which is not necessarily what was paid. Labels name the costliest disaster in the three largest years. ${IA.maxYear} is not over and is shown lighter; recent disasters are still being processed. ` + (ia.adj ? 'Adjusted with the Consumer Price Index (CPI-U); years after 2025 use 2025 prices.' : '');
 }
 
 /* ---------- map explorer ---------- */
@@ -2399,8 +2470,7 @@ function renderIAMap() {
     setPills($('iaGeo'), 'geo', ia.state ? 'county' : ia.geo);
     $('iaMapTitle').textContent = `${m.title} by ${byState ? 'State' : 'County'}, ${iaSpan()}` + ((ia.measure === 'aid' || ia.measure === 'avg') && ia.adj ? ` (${CPI_BASE} Dollars)` : '');
     $('iaMapSub').textContent = { aid: 'Individuals and Households Program money approved for disasters declared in these years.', reg: 'Valid registrations for household aid.',
-        rate: `Approved households divided by households that applied. Places with fewer than ${IA_MIN_REG} applications are left blank.`, avg: `Aid approved divided by households approved. Places with fewer than ${IA_MIN_ELIG} approved households are left blank.` }[ia.measure] +
-        (byState ? ' Click a state to see its counties.' : ' Click a county to see its figures.');
+        rate: `Approved households divided by households that applied. Places with fewer than ${IA_MIN_REG} applications are left blank.`, avg: `Aid approved divided by households approved. Places with fewer than ${IA_MIN_ELIG} approved households are left blank.` }[ia.measure];
     const vmap = new Map([...tots].map(([k, t]) => [k, m.val(t)])), pos = [...vmap.values()].filter(v => v !== null && v > 0);
     const color = d3.scaleQuantile().domain(pos.length ? pos : [0, 1]).range(d3.quantize(d3.interpolateRgb('#cfdbe8', ACCENT), 7));
     const fill = v => v === null || v === undefined || v <= 0 ? '#f7f7f7' : color(v);
@@ -2433,10 +2503,9 @@ function renderIAMap() {
     const lows = [d3.min(pos) ?? 0, ...color.quantiles()];
     $('iaMapRamp').innerHTML = `<span>${esc(m.label)}</span>` + color.range().map((c, i) =>
         `<span style="display:inline-flex;flex-direction:column;align-items:center"><i style="display:block;width:34px;height:10px;background:${c}"></i><span style="font-size:10px">${m.fmt(lows[i])}</span></span>`).join('') +
-        `<span style="display:inline-flex;flex-direction:column;align-items:center"><i style="display:block;width:34px;height:10px;background:#f7f7f7;border:1px solid #ddd"></i><span style="font-size:10px">none or n/a</span></span>` +
-        `<span style="font-size:11px">Each color holds about the same number of ${byState ? 'states' : 'counties'}.</span>`;
+        `<span style="display:inline-flex;flex-direction:column;align-items:center"><i style="display:block;width:34px;height:10px;background:#f7f7f7;border:1px solid #ddd"></i><span style="font-size:10px">none or n/a</span></span>`;
     const terr = ['PR', 'VI', 'GU', 'AS', 'MP', 'FM', 'MH'].map(c => [c, iaTotals([...IA.places.values()].filter(p => p.state === c))]).filter(([, t]) => t.reg);
-    $('iaMapMissing').textContent = terr.length ? 'Not on map: ' + terr.map(([c, t]) => `${stateNames.get(c) || c} ${m.val(t) === null ? 'n/a' : m.fmt(m.val(t))}`).join(' \u00b7 ') + '. Pick them in the state list above.' : '';
+    $('iaMapMissing').textContent = terr.length ? 'Not on map: ' + terr.map(([c, t]) => `${stateNames.get(c) || c} ${m.val(t) === null ? 'n/a' : m.fmt(m.val(t))}`).join(' \u00b7 ') + '.' : '';
 }
 function renderIAPlace() {
     const pl = iaPlace(), t = iaTotals(pl.rows);
@@ -2635,7 +2704,7 @@ function renderAbout() {
     if (!abSets) return;
     const cur = abSets.filter(d => !d.dep), last = d3.max(abSets, d => d.lastRefresh);
     const card = (k, v, cmp) => `<div class="fstat"><div class="k">${k}</div><div class="v ok">${v}</div><div class="cmp">${cmp}</div></div>`;
-    $('abStats').innerHTML = card('Datasets published', fmtInt(abSets.length), abSets.length > cur.length ? `${abSets.length - cur.length} older version${abSets.length - cur.length === 1 ? '' : 's'} being retired` : 'All current versions') +
+    if ($('abStats')) $('abStats').innerHTML = card('Datasets published', fmtInt(abSets.length), abSets.length > cur.length ? `${abSets.length - cur.length} older version${abSets.length - cur.length === 1 ? '' : 's'} being retired` : 'All current versions') +
         card('Records in all', fmtInt(d3.sum(abSets, d => d.records || 0)), 'Rows across every dataset') +
         card('Largest dataset, records', fmtInt(d3.max(abSets, d => d.records || 0)), esc(d3.greatest(abSets, d => d.records || 0).title)) +
         card('Most recent refresh', abDate(last), 'As reported by OpenFEMA');
@@ -2679,7 +2748,7 @@ function loadPA() {
         paSetup();
         $('paLoading').style.display = 'none';
         $('paBody').style.display = 'block';
-        renderPA();
+        if ($('panel-pa').classList.contains('on')) renderPA();
     })().catch(err => {
         $('paLoading').style.display = 'none';
         $('paError').style.display = 'block';
@@ -2702,7 +2771,7 @@ function paPrep(S, topo) {
         amts.forEach((a, i) => { D.cat[i] += a; }); D.tot += d3.sum(amts);
         const c = D.counties.get(key) || { key, raw: county ? names.get(fips) : (raw || 'Statewide or no county'), cat: new Array(nc).fill(0), n: 0 };
         amts.forEach((a, i) => { c.cat[i] += a; }); c.n += n; D.counties.set(key, c);
-        if (!places.has(key)) places.set(key, { key, state: st, label: county ? `${names.get(fips)}, ${stateNames.get(st) || st}` : `Statewide or no county, ${stateNames.get(st) || st}`, byDis: new Map() });
+        if (!places.has(key)) places.set(key, { key, state: st, label: county ? fsCountyLabel(fips, names.get(fips), st) : `Statewide or no county, ${stateNames.get(st) || st}`, byDis: new Map() });
         const P = places.get(key), o = P.byDis.get(dn) || { cat: new Array(nc).fill(0), n: 0 }; amts.forEach((a, i) => { o.cat[i] += a; }); o.n += n; P.byDis.set(dn, o);
     });
     const maxYear = d3.max([...dis.values()], D => D.year);
@@ -2713,7 +2782,7 @@ const paAdjF = y => pa.adj ? cpiFor(CPI_BASE) / (cpiFor(Math.max(y, 1978)) || cp
 const paCatIdx = () => pa.cat ? [PA.cats.indexOf(pa.cat)] : PA.cats.map((c, i) => i);
 const paKeep = D => D && (pa.covid || !D.covid) && D.year >= pa.from && D.year <= pa.to;
 const paSpan = () => `${pa.from}\u2013${pa.to}`;
-const paByState = () => !pa.state && pa.geo === 'state';
+const paByState = () => true;   // county map removed (Andy, Dec 23): FEMA places PA by the applicant's home county
 const PERM = ['C', 'D', 'E', 'F', 'G'];
 // Totals for a set of places within the chosen years, type of work and COVID setting.
 function paTotals(rows) {
@@ -2745,7 +2814,7 @@ function paSetup() {
     $('paCat').addEventListener('change', () => { pa.cat = $('paCat').value; renderPAExplore(); });
     $('paAdjPills').querySelectorAll('.pill').forEach(p => p.addEventListener('click', () => { pa.adj = p.dataset.adj === '1'; setPills($('paAdjPills'), 'adj', p.dataset.adj); renderPA(); }));
     $('paCovidPills').querySelectorAll('.pill').forEach(p => p.addEventListener('click', () => { pa.covid = p.dataset.c === '1'; setPills($('paCovidPills'), 'c', p.dataset.c); renderPA(); }));
-    $('paMeasure').querySelectorAll('.pill').forEach(p => p.addEventListener('click', () => { pa.measure = p.dataset.m; if (pa.measure === 'pc') { pa.geo = 'state'; pa.state = ''; pa.county = ''; $('paState').value = ''; $('paSearch').value = ''; } setPills($('paMeasure'), 'm', pa.measure); renderPAExplore(); }));
+    $('paMeasure').querySelectorAll('.pill').forEach(p => p.addEventListener('click', () => { pa.measure = p.dataset.m; setPills($('paMeasure'), 'm', pa.measure); renderPAExplore(); }));
     $('paGeo').querySelectorAll('.pill').forEach(p => p.addEventListener('click', () => { pa.geo = p.dataset.geo; if (pa.geo === 'state') { pa.state = ''; pa.county = ''; $('paState').value = ''; $('paSearch').value = ''; } else if (pa.measure === 'pc') { pa.measure = 'amt'; setPills($('paMeasure'), 'm', 'amt'); } renderPAExplore(); }));
     const list = [...PA.places.values()].filter(p => !p.key.startsWith('X')).sort((a, b) => a.label.localeCompare(b.label));
     $('paCountyList').innerHTML = list.map(p => `<option value="${esc(p.label)}"></option>`).join('');
@@ -2753,7 +2822,7 @@ function paSetup() {
     const pick = () => { const k = byLabel.get($('paSearch').value.trim().toLowerCase()); if (k) paSelectCounty(k, true); };
     $('paSearch').addEventListener('change', pick); $('paSearch').addEventListener('input', pick);
     [...new Set([...PA.places.values()].map(p => p.state))].filter(Boolean).map(c => [c, stateNames.get(c) || c]).sort((a, b) => a[1].localeCompare(b[1])).forEach(([c, n]) => $('paState').add(new Option(n, c)));
-    $('paState').addEventListener('change', () => { pa.state = $('paState').value; pa.county = ''; $('paSearch').value = ''; if (pa.state && pa.measure === 'pc') { pa.measure = 'amt'; setPills($('paMeasure'), 'm', 'amt'); } renderPAExplore(); });
+    $('paState').addEventListener('change', () => { pa.state = $('paState').value; pa.county = ''; $('paSearch').value = ''; renderPAExplore(); });
     $('paClear').addEventListener('click', () => { pa.state = ''; pa.county = ''; $('paState').value = ''; $('paSearch').value = ''; renderPAExplore(); });
     const dl = [...PA.dis.values()].filter(D => D.tot > 0).sort((a, b) => b.date.localeCompare(a.date));
     $('paDisList').innerHTML = dl.map(D => `<option value="${esc(paDisLabel(D))}"></option>`).join('');
@@ -2789,9 +2858,9 @@ function renderPAStats() {
         paCard(`Obligated, ${PA_FIRST_YEAR}\u2013${PA.maxYear}`, money(tot), pa.adj ? `${CPI_BASE} dollars, federal share` : 'Federal share, not adjusted for inflation') +
         paCard('Projects funded', fmtInt(d3.sum(ds, D => D.n)), `For ${fmtInt(ds.filter(D => D.tot > 0).length)} disasters`) +
         paCard('Largest type of work', pctFmt(d3.max(cat) / tot), `<b>${PA_CATS[PA.cats[d3.maxIndex(cat)]][0]}</b> (category ${PA.cats[d3.maxIndex(cat)]})`) +
-        paCard('Largest disaster', big ? esc(titleCase(big.name).replace(/^Hurricane /, '')) : '', big ? `${big.state}, ${big.year}: <b>${money(big.tot * paAdjF(big.year))}</b>` : '');
+        paCard('Largest disaster', big ? esc(titleCase(big.name).replace(/^Hurricane /, '')) : '', big ? `${big.state}, ${big.year}: <b>${money(big.tot * paAdjF(big.year))}</b>` + (pa.adj ? ` (${CPI_BASE} dollars)` : '') : '');
     const cov = d3.sum([...PA.dis.values()].filter(D => D.covid), D => D.tot * paAdjF(D.year));
-    $('paStatsNote').textContent = pa.covid ? `Includes ${money(cov)} for the COVID-19 pandemic, nearly all for emergency protective measures.` : `Leaves out ${money(cov)} obligated for the COVID-19 pandemic, which would dwarf every other disaster. Use the switch above to include it.`;
+    $('paStatsNote').textContent = pa.covid ? `Includes ${money(cov)} for the COVID-19 pandemic, nearly all for emergency protective measures.` : `Leaves out ${money(cov)} obligated for the COVID-19 pandemic.`;
 }
 function renderPAYears() {
     $('paYearsTitle').textContent = `Public Assistance Obligations by Year Declared, ${PA_FIRST_YEAR}\u2013${PA.maxYear}` + (pa.adj ? ` (${CPI_BASE} Dollars)` : '');
@@ -2810,7 +2879,7 @@ function renderPAYears() {
     data.slice().sort((a, b) => b.tot - a.tot).slice(0, 4).forEach(r => { const D = [...PA.dis.values()].filter(D => D.year === r.year && (pa.covid || !D.covid)).sort((a, b) => b.tot - a.tot)[0]; if (!D) return;
         svg.append('text').attr('x', x(r.year) + x.bandwidth() / 2).attr('y', y(r.tot) - 5).attr('text-anchor', 'middle').attr('font-size', 11).attr('fill', '#333').text(D.covid ? 'COVID-19' : titleCase(D.name).replace(/^(Hurricane|Tropical Storm) /, '').split(' ')[0]); });
     svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${y(0)})`).call(d3.axisBottom(x).tickValues(data.filter(d => d.year % 4 === 2).map(d => d.year)).tickSizeOuter(0));
-    $('paYearsNote').textContent = `Labels name the costliest disaster in the four largest years. ${PA_FIRST_YEAR} and ${PA.maxYear} are based on partial data. Public assistance obligations may continue for many years after disasters. ` + (pa.adj ? 'Adjusted with the Consumer Price Index (CPI-U) by year declared; years after 2025 use 2025 prices.' : '');
+    $('paYearsNote').textContent = `${PA_FIRST_YEAR} and ${PA.maxYear} are based on partial data. Public assistance obligations may continue for many years after disasters. ` + (pa.adj ? 'Adjusted with the Consumer Price Index (CPI-U) by year declared; years after 2025 use 2025 prices.' : '');
 }
 
 /* ---------- map explorer ---------- */
@@ -2822,13 +2891,13 @@ function renderPAMap() {
     $('paMapTitle').textContent = `${m.title}${catLab} by ${byState ? 'State' : 'County'}, ${paSpan()}` + ((pa.measure === 'amt' || pa.measure === 'pc') && pa.adj ? ` (${CPI_BASE} Dollars)` : '');
     $('paMapSub').textContent = { amt: 'Federal share obligated for disasters declared in these years.', pc: 'Federal share obligated divided by 2020 population.', n: 'Number of funded projects (all types of work).'
         }[pa.measure] +
-        (pa.covid ? '' : ' COVID-19 left out.') + (byState ? ' Click a state to see its counties.' : ' Click a county to see its figures.');
+        (pa.covid ? '' : ' COVID-19 left out.');
     const vmap = new Map([...tots].map(([k, t]) => [k, m.val(t, k)])), pos = [...vmap.values()].filter(v => v !== null && v > 0);
     const color = d3.scaleQuantile().domain(pos.length ? pos : [0, 1]).range(d3.quantize(d3.interpolateRgb('#cfdbe8', ACCENT), 7));
     const fill = v => v === null || v === undefined || v <= 0 ? '#f7f7f7' : color(v);
     let vb = [0, 0, 975, 610];
     const stF = pa.state && FIPS[pa.state] ? topojson.feature(countyTopo, countyTopo.objects.states).features.find(f => f.id === FIPS[pa.state]) : null;
-    if (stF) { const [[x0, y0], [x1, y1]] = d3.geoPath().bounds(stF), pad = Math.max(x1 - x0, y1 - y0) * 0.06; vb = [x0 - pad, y0 - pad, x1 - x0 + 2 * pad, y1 - y0 + 2 * pad]; }
+    if (stF && !byState) { const [[x0, y0], [x1, y1]] = d3.geoPath().bounds(stF), pad = Math.max(x1 - x0, y1 - y0) * 0.06; vb = [x0 - pad, y0 - pad, x1 - x0 + 2 * pad, y1 - y0 + 2 * pad]; }
     const width = $('paMap').clientWidth || 790, height = Math.min(width * vb[3] / vb[2], 620);
     const svg = d3.select('#paMap').html('').append('svg').attr('viewBox', vb.join(' ')).attr('width', width).attr('height', height).attr('preserveAspectRatio', 'xMidYMid meet').style('overflow', 'hidden').style('display', 'block');
     const path = d3.geoPath();
@@ -2838,7 +2907,8 @@ function renderPAMap() {
         svg.selectAll('path').data(topojson.feature(countyTopo, countyTopo.objects.states).features).join('path').attr('d', path)
             .attr('fill', f => fill(vmap.get(FIPS_STATE.get(f.id)))).attr('stroke', '#fff').attr('stroke-width', 0.8).style('cursor', 'pointer')
             .on('mousemove', (ev, f) => { const c = FIPS_STATE.get(f.id); showTip(tipHtml(stateNames.get(c) || f.properties.name, tots.get(c), c), ev); })
-            .on('mouseleave', hideTip).on('click', (ev, f) => { hideTip(); const c = FIPS_STATE.get(f.id); pa.state = c; pa.county = ''; $('paState').value = c; $('paSearch').value = ''; if (pa.measure === 'pc') { pa.measure = 'amt'; setPills($('paMeasure'), 'm', 'amt'); } renderPAExplore(); });
+            .on('mouseleave', hideTip).on('click', (ev, f) => { hideTip(); const c = FIPS_STATE.get(f.id); pa.state = c; pa.county = ''; $('paState').value = c; $('paSearch').value = ''; renderPAExplore(); });
+        if (stF) svg.append('path').datum(stF).attr('d', path).attr('fill', 'none').attr('stroke', '#c2571a').attr('stroke-width', 2.2).attr('vector-effect', 'non-scaling-stroke').style('pointer-events', 'none');
     } else {
         const feats = topojson.feature(countyTopo, countyTopo.objects.counties).features;
         svg.selectAll('path').data(feats).join('path').attr('d', path)
@@ -2855,10 +2925,9 @@ function renderPAMap() {
     const lows = [d3.min(pos) ?? 0, ...color.quantiles()];
     $('paMapRamp').innerHTML = `<span>${esc(m.label)}</span>` + color.range().map((c, i) =>
         `<span style="display:inline-flex;flex-direction:column;align-items:center"><i style="display:block;width:34px;height:10px;background:${c}"></i><span style="font-size:10px">${m.fmt(lows[i])}</span></span>`).join('') +
-        `<span style="display:inline-flex;flex-direction:column;align-items:center"><i style="display:block;width:34px;height:10px;background:#f7f7f7;border:1px solid #ddd"></i><span style="font-size:10px">none or n/a</span></span>` +
-        `<span style="font-size:11px">Each color holds about the same number of ${byState ? 'states' : 'counties'}.</span>`;
+        `<span style="display:inline-flex;flex-direction:column;align-items:center"><i style="display:block;width:34px;height:10px;background:#f7f7f7;border:1px solid #ddd"></i><span style="font-size:10px">none or n/a</span></span>`;
     const terr = Object.values(PA_TERR).map(c => [c, paTotals([...PA.places.values()].filter(p => p.state === c))]).filter(([, t]) => t.all > 0);
-    $('paMapMissing').textContent = terr.length ? 'Not on map: ' + terr.map(([c, t]) => { const v = m.val(t, c); return `${stateNames.get(c) || c} ${v === null ? 'n/a' : m.fmt(v)}`; }).join(' \u00b7 ') + '. Pick them in the state list above.' : '';
+    $('paMapMissing').textContent = terr.length ? 'Not on map: ' + terr.map(([c, t]) => { const v = m.val(t, c); return `${stateNames.get(c) || c} ${v === null ? 'n/a' : m.fmt(v)}`; }).join(' \u00b7 ') + '.' : '';
 }
 function renderPAPlace() {
     const pl = paPlace(), t = paTotals(pl.rows), catLab = pa.cat ? `, ${PA_CATS[pa.cat] ? PA_CATS[pa.cat][0].toLowerCase() : pa.cat}` : '';
@@ -2893,7 +2962,7 @@ function paPlaceDisRows(pl) {
 async function paFetchLive(dn) {
     const f = `disasterNumber eq ${dn}`;
     const [proj, apps] = await Promise.all([
-        fetchAll('v2', 'PublicAssistanceFundedProjectsDetails', { $filter: f, $select: 'pwNumber,applicationTitle,applicantId,damageCategoryCode,projectSize,county,federalShareObligated,firstObligationDate,projectStatus' }),
+        fetchAll('v2', 'PublicAssistanceFundedProjectsDetails', { $filter: f, $select: 'pwNumber,applicationTitle,applicantId,damageCategoryCode,projectSize,county,projectAmount,federalShareObligated,firstObligationDate,projectStatus' }),
         fetchAll('v1', 'PublicAssistanceApplicants', { $filter: f, $select: 'applicantId,applicantName' }),
     ]);
     const names = new Map(apps.map(a => [a.applicantId, a.applicantName]));
@@ -2910,18 +2979,13 @@ function renderPADis() {
     const perm = d3.sum(PERM, c => D.cat[PA.cats.indexOf(c)]);
     $('paDisStats').innerHTML =
         paCard('Obligated', money(D.tot * f) || '$0', pa.adj ? `Federal share, ${CPI_BASE} dollars` : 'Federal share') +
-        paCard('Projects funded', fmtInt(D.n), `${fmtInt(D.large)} large; ${fmtInt(D.apps)} applicants`) +
+        paCard('Projects funded', fmtInt(D.n), `${fmtInt(D.large)} large projects \u00b7 ${fmtInt(D.apps)} applicants`) +
+        `<div class="fstat" id="paDisShare"><div class="k">Federal share</div><div class="v ok">&hellip;</div><div class="cmp">Loading</div></div>` +
         paCard('Largest type of work', D.tot ? pctFmt(d3.max(D.cat) / D.tot) : 'n/a', D.tot ? `<b>${PA_CATS[PA.cats[d3.maxIndex(D.cat)]][0]}</b>` + (D.mit ? `; includes ${money(D.mit * f)} to rebuild stronger (406)` : '') : '') +
         paCard('First obligated', D.first ? `${fmtInt((new Date(D.first) - new Date(D.date)) / 864e5)} days` : 'n/a', D.first ? `After the declaration, on ${new Date(D.first + 'T12:00:00').toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}` : 'No funded projects yet');
     const mx = d3.max(D.cat) || 1;
     $('paDisCats').innerHTML = `<tr><th>Category</th><th></th><th class="num">Share</th><th class="num">Obligated</th></tr>` + PA.cats.map((c, i) => [c, D.cat[i]]).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).map(([c, v]) =>
         `<tr><td class="name">${c}: ${PA_CATS[c] ? PA_CATS[c][0] : c}</td><td class="barcell"><div class="bar"><span style="width:${(100 * v / mx).toFixed(1)}%;background:${PA_CATS[c] ? PA_CATS[c][1] : ACCENT}"></span></div></td><td class="num soft">${pctFmt(v / D.tot)}</td><td class="num">${money(v * f)}</td></tr>`).join('');
-    const cs = [...D.counties.values()].map(c => ({ ...c, tot: d3.sum(c.cat) })).sort((a, b) => b.tot - a.tot).slice(0, 10), cmx = d3.max(cs, c => c.tot) || 1;
-    $('paDisCounties').innerHTML = `<tr><th></th><th>County</th><th class="num">Projects</th><th></th><th class="num">Obligated</th></tr>` + cs.map((c, i) => {
-        const p = PA.places.get(c.key), lab = c.key.startsWith('X') ? 'Statewide or no county' : (p ? p.label : c.raw);
-        return `<tr class="${c.key.startsWith('X') ? '' : 'click'}" data-k="${esc(c.key)}"><td class="rank">${i + 1}</td><td class="name">${esc(lab)}</td><td class="num soft">${fmtInt(c.n)}</td>
-        <td class="barcell"><div class="bar"><span style="width:${(100 * c.tot / cmx).toFixed(1)}%"></span></div></td><td class="num">${money(c.tot * f) || '$0'}</td></tr>`; }).join('');
-    $('paDisCounties').querySelectorAll('tr.click').forEach(tr => tr.addEventListener('click', () => paSelectCounty(tr.dataset.k)));
     renderPALive();
     if (!pa.live || pa.live.dn !== D.dn) {
         $('paDisApps').innerHTML = $('paDisProjects').innerHTML = '<tr><td class="small">Loading from OpenFEMA&hellip;</td></tr>';
@@ -2930,8 +2994,20 @@ function renderPADis() {
             .catch(() => { if (pa.dis === want) $('paDisApps').innerHTML = $('paDisProjects').innerHTML = '<tr><td class="small">Could not load from OpenFEMA. Please try again later.</td></tr>'; });
     }
 }
+// FEMA's share of each project's estimated cost. Management costs (Z) follow other rules and are left out.
+function paRenderShare(r) {
+    const el = $('paDisShare'); if (!el) return;
+    const ps = r.proj.filter(p => p.damageCategoryCode !== 'Z' && (p.projectAmount || 0) > 0);
+    const cost = d3.sum(ps, p => p.projectAmount), fed = d3.sum(ps, p => p.federalShareObligated || 0);
+    if (!cost) { el.querySelector('.v').textContent = 'n/a'; el.querySelector('.cmp').textContent = 'No project costs listed'; return; }
+    const byRate = d3.rollups(ps, v => d3.sum(v, p => p.projectAmount), p => Math.round(100 * (p.federalShareObligated || 0) / p.projectAmount))
+        .filter(([k, v]) => k > 0 && k <= 100 && v / cost >= 0.1).sort((a, b) => b[1] - a[1]).slice(0, 2);
+    el.querySelector('.v').textContent = pctFmt(fed / cost);
+    el.querySelector('.cmp').innerHTML = (byRate.length ? 'Most costs at ' + byRate.map(([k]) => `<b>${k}%</b>`).join(' or ') + '. ' : '') + 'Projects not yet fully funded pull the overall share down.';
+}
 function renderPALive() {
     const r = pa.live; if (!r || r.dn !== pa.dis) return;
+    paRenderShare(r);
     const D = PA.dis.get(pa.dis), f = paAdjF(D.year), apps = r.byApp.slice(0, 10), amx = d3.max(apps, a => a.amt) || 1;
     $('paDisApps').innerHTML = `<tr><th></th><th>Applicant</th><th class="num">Projects</th><th></th><th class="num">Obligated</th></tr>` + apps.map((a, i) =>
         `<tr><td class="rank">${i + 1}</td><td class="name">${esc(a.name)}</td><td class="num soft">${fmtInt(a.n)}</td><td class="barcell"><div class="bar"><span style="width:${(100 * a.amt / amx).toFixed(1)}%"></span></div></td><td class="num">${money(a.amt * f) || '$0'}</td></tr>`).join('') +
@@ -2993,10 +3069,11 @@ function renderPAMonthly(lastM) {
 }
 
 const DL = {
+    factsheet: () => ['fact-sheet-' + (fs.place || 'none') + '-' + fs.from + '-' + fs.to, fs.rows],
     payears: () => ['public-assistance-by-year', paYearRows().map(d => ({ year_declared: d.year, partial_year: d.partial ? 'yes' : 'no', dollars: pa.adj ? `${CPI_BASE} dollars` : 'nominal', covid_19: pa.covid ? 'included' : 'left out', ...Object.fromEntries(PA.cats.map(c => ['cat_' + c + '_' + (PA_CATS[c] ? PA_CATS[c][0] : c).toLowerCase().replace(/[^a-z]+/g, '_'), Math.round(d[c])])), total: Math.round(d.tot) }))],
     paplaces: () => ['public-assistance-by-' + (paByState() ? 'state' : 'county') + (pa.state ? '-' + pa.state : ''), (paByState() ? d3.groups([...PA.places.values()], p => p.state).map(([st, rows]) => ({ name: stateNames.get(st) || st, code: st, fips: '', rows }))
         : [...PA.places.values()].filter(p => !pa.state || p.state === pa.state).map(p => ({ name: p.label, code: p.state, fips: p.key.startsWith('X') ? '' : p.key, rows: [p] })))
-        .map(o => { const t = paTotals(o.rows); return { place: o.name, fips: o.fips, years: paSpan(), type_of_work: pa.cat || 'all', covid_19: pa.covid ? 'included' : 'left out', [`committed_${pa.adj ? CPI_BASE + '_dollars' : 'nominal'}`]: Math.round(t.amt), per_person: paByState() && POP2020[o.code] ? Math.round(t.amt / POP2020[o.code]) : '', projects: t.n, share_for_rebuilding: t.all ? Math.round(1e4 * t.perm / t.all) / 1e4 : '' }; })
+        .map(o => { const t = paTotals(o.rows); return { place: o.name, fips: o.fips, years: paSpan(), type_of_work: pa.cat || 'all', covid_19: pa.covid ? 'included' : 'left out', [`committed_${pa.adj ? CPI_BASE + '_dollars' : 'nominal'}`]: Math.round(t.amt), per_person: paByState() && POP2020[o.code] ? Math.round(t.amt / POP2020[o.code]) : '', projects: t.n }; })
         .filter(r => r.projects > 0).sort((a, b) => a.place.localeCompare(b.place))],
     paplacecats: () => { const pl = paPlace(), t = paTotals(pl.rows); return ['public-assistance-type-of-work-' + (pa.county || pa.state || 'us'), PA.cats.map((c, i) => ({ place: pl.name, years: paSpan(), category: c, type_of_work: PA_CATS[c] ? PA_CATS[c][0] : c, [`committed_${pa.adj ? CPI_BASE + '_dollars' : 'nominal'}`]: Math.round(t.cat[i]), share: t.all ? Math.round(1e4 * t.cat[i] / t.all) / 1e4 : '' }))]; },
     paplacedis: () => { const pl = paPlace(); return ['public-assistance-disasters-' + (pa.county || pa.state || 'us'), paPlaceDisRows(pl).map(d => ({ place: pl.name, disaster_number: d.dn, disaster: titleCase(d.D.name), fema_name: d.D.name, state: d.D.state, declared: d.D.date, type_of_work: pa.cat || 'all', projects: d.n, [`committed_${pa.adj ? CPI_BASE + '_dollars' : 'nominal'}`]: Math.round(d.amt) }))]; },
@@ -3022,7 +3099,7 @@ const DL = {
         return { county: r.label, fips: r.fips.startsWith('X') ? '' : r.fips, state: r.state, homes_insured_share: p && p.structures ? Math.round(1e4 * p.inForce / p.structures) / 1e4 : '', high_risk_homes_insured_share: p && p.structuresSfha ? Math.round(1e4 * p.inForceSfha / p.structuresSfha) / 1e4 : '',
             residential_policies: p ? p.inForce : '', residential_buildings: p ? p.structures : '', [`policies_in_force_${NF.snaps[NF.snaps.length - 1] || ''}`]: last ? last.n : '',
             [`claims_${nf.from}_${nf.to}`]: d3.sum([...r.claims].filter(([y]) => y >= nf.from && y <= nf.to), ([, v]) => v.n), [`claims_paid_${nf.from}_${nf.to}_${nf.adj ? CPI_BASE + '_dollars' : 'nominal'}`]: Math.round(d3.sum([...r.claims].filter(([y]) => y >= nf.from && y <= nf.to), ([y, v]) => v.d * nfAdjF(y))),
-            repeatedly_flooded_properties: r.ml ? r.ml.props : 0, severe_repetitive_loss: r.ml ? r.ml.srl : 0, mitigated: r.ml ? r.ml.mitigated : 0 }; })],
+            repetitive_flood_loss_properties: r.ml ? r.ml.props : 0, severe_repetitive_loss: r.ml ? r.ml.srl : 0, mitigated: r.ml ? r.ml.mitigated : 0 }; })],
     nfevents: () => ['nfip-costliest-flood-events', nfEventsAdj(true).map(e => ({ event: e.name, began: e.date, claims: e.n, paid_nominal: e.dNom, [`paid_${CPI_BASE}_dollars`]: Math.round(e.d) }))],
     hmmap: () => ['mitigation-money-by-state-' + `FY${hmMap.from}-FY${hmMap.to}`, hmMapRows().map(r => ({ state: r.name, state_code: r.code, fiscal_years: `${hmMap.from}-${hmMap.to}`,
         dollars: hmAdj ? `${CPI_BASE} dollars` : 'nominal', committed_net: Math.round(r.committed), paid_out: Math.round(r.paid), population_2020: r.pop ?? '',
@@ -3075,7 +3152,7 @@ const COUNTY_URL = 'https://cdn.jsdelivr.net/npm/us-atlas@3.0.1/counties-albers-
 const TERR_FIPS = { '60': 'AS', '66': 'GU', '69': 'MP', '72': 'PR', '78': 'VI' };
 const NF_FIRST_YEAR = 1978;
 let nfLoaded = null, NF = null, nfTopo = null;
-const nf = { adj: true, geo: 'state', measure: 'pen', s0: 0, s1: 0, from: NF_FIRST_YEAR, to: null, county: '', state: '', topAll: false };
+const nf = { adj: true, geo: 'state', measure: 'pen', s0: 0, s1: 0, from: NF_FIRST_YEAR, to: null, county: '', state: '', topAll: false, topGeo: 'county' };
 
 function loadScript(src) {
     return new Promise((ok, fail) => { const s = document.createElement('script'); s.src = src; s.onload = ok; s.onerror = () => fail(new Error('could not load ' + src)); document.head.appendChild(s); });
@@ -3091,7 +3168,7 @@ function loadNFIP() {
         nfSetup();
         $('nfLoading').style.display = 'none';
         $('nfBody').style.display = 'block';
-        renderNF();
+        if ($('panel-nfip').classList.contains('on')) renderNF();
     })().catch(err => {
         $('nfLoading').style.display = 'none';
         $('nfError').style.display = 'block';
@@ -3115,7 +3192,7 @@ function nfPrep(S) {
     Object.entries(S.multipleLoss).forEach(([k, v]) => { get(k).ml = { props: v[0], rl: v[1], srl: v[2], mitigated: v[3], insured: v[4] }; });
     Object.entries(S.claims).forEach(([k, rows]) => { const r = get(k); rows.forEach(([y, n, paidN, d]) => r.claims.set(y, { n, paidN, d })); });
     Object.entries(S.policies).forEach(([k, rows]) => { const r = get(k); rows.forEach(([i, n, cov, prem]) => { r.pol[i] = { n, cov, prem }; }); });
-    c.forEach(r => { const st = stateNames.get(r.state) || r.state; r.label = r.fips.startsWith('X') ? `County not recorded, ${st}` : `${r.name || 'County ' + r.fips}${/(County|Parish|Borough|Census Area|Municipio|Municipality|city|City|District|Island|Islands)$/.test(r.name || '') ? '' : ' County'}, ${st}`; });
+    c.forEach(r => { const st = stateNames.get(r.state) || r.state; r.label = r.fips.startsWith('X') ? `County not recorded, ${st}` : (r.name ? fsCountyLabel(r.fips, r.name, r.state) : `County ${r.fips}, ${st}`); });
     const years = new Set(); c.forEach(r => r.claims.forEach((v, y) => years.add(y)));
     NF = { S, counties: c, snaps: S.policySnapshots || [], maxYear: d3.max([...years]) || new Date().getFullYear() };
     nf.to = NF.maxYear;
@@ -3143,6 +3220,7 @@ function nfSetup() {
     $('nfShiftFrom').addEventListener('change', onShift); $('nfShiftTo').addEventListener('change', onShift);
     $('nfGeo').querySelectorAll('.pill').forEach(p => p.addEventListener('click', () => { nf.geo = p.dataset.geo; if (nf.geo === 'state') { nf.state = ''; nf.county = ''; $('nfState').value = ''; $('nfSearch').value = ''; } renderNFAll(); }));
     $('nfTopAll').addEventListener('click', () => { nf.topAll = !nf.topAll; renderNFTop(); });
+    $('nfTopGeo').querySelectorAll('.pill').forEach(p => p.addEventListener('click', () => { nf.topGeo = p.dataset.tg; renderNFTop(); }));
     const b = NF.S.built ? new Date(NF.S.built) : null, ds = NF.S.datasets || {};
     const ref = k => ds[k] && ds[k].lastDataSetRefresh ? new Date(ds[k].lastDataSetRefresh).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : 'unknown';
     $('nfBuilt').textContent = (b ? `Summary built ${b.toLocaleString('en-US', { timeZone: 'America/New_York', month: 'long', day: 'numeric', year: 'numeric', hour: 'numeric', minute: '2-digit' })} ET` : 'Summary') +
@@ -3199,8 +3277,8 @@ function renderNFClaims(pl) {
     svg.append('g').attr('class', 'axis').attr('transform', `translate(0,${y(0)})`)
         .call(d3.axisBottom(x).tickValues(data.filter(d => d.year % 5 === 0).map(d => d.year)).tickSizeOuter(0));
     const by = Object.fromEntries(data.map(d => [d.year, d])), tot = d3.sum(data, d => d.d), top5 = d3.sum(big, d => d.d);
-    $('nfClaimsNote').textContent = (tot ? `The five costliest years account for ${Math.round(100 * top5 / tot)}% of all claims paid since ${NF_FIRST_YEAR}${pl.kind === 'Nation' ? '; labels name the costliest named flood in the four largest' : ''}. ` : 'No claims recorded. ') + `${NF.maxYear} is not over and is shown lighter. ` +
-        `Claims are counted by the date of the flood, not the date paid, so recent years can still grow as claims are settled.` + (nf.adj ? ' Adjusted with the Consumer Price Index (CPI-U); years after 2025 use 2025 prices.' : '');
+    $('nfClaimsNote').textContent = (tot ? `The five costliest years account for ${Math.round(100 * top5 / tot)}% of all claims paid since ${NF_FIRST_YEAR}. ` : 'No claims recorded. ') +
+        `Claims are counted by the date of the flood, not the date paid, so recent years will grow as claims are settled.` + (nf.adj ? ' Adjusted with the Consumer Price Index (CPI-U); years after 2025 use 2025 prices.' : '');
 }
 
 function renderNFPolicies(pl) {
@@ -3223,7 +3301,7 @@ function renderNFPolicies(pl) {
         .call(g => g.selectAll('.tick').filter((s, i) => data.length > 12 && i % 2 === 1 && i !== lastI).select('text').remove());
     const first = data[0], last = data[lastI];
     if (!first.n && !last.n) { $('nfPoliciesNote').textContent = 'No policies recorded for this place.'; return; }
-    $('nfPoliciesNote').textContent = `${fmtInt(first.n)} policies at the end of ${first.snap.slice(0, 4)}; ${fmtInt(last.n)} on ${nfSnapLabel(last.snap)} (${hmChange(first.n, last.n)} ${first.snap.slice(0, 4)}). ` +
+    $('nfPoliciesNote').textContent = `${fmtInt(first.n)} policies at the end of ${first.snap.slice(0, 4)}; ${fmtInt(last.n)} on ${nfSnapLabel(last.snap)}. ` +
         `Counts come from FEMA's policy records, which start in 2009, and can differ somewhat from FEMA's official monthly totals.`;
 }
 
@@ -3238,10 +3316,10 @@ const NF_MEASURES = {
     claims: { label: 'Claims paid', title: 'Flood Insurance Claims Paid', fmt: v => money(v) || '$0', agg: rows => nfSum(rows, r => { let s = 0, any = false; r.claims.forEach((v, y) => { if (y >= nf.from && y <= nf.to) { s += v.d * nfAdjF(y); any = true; } }); return any ? s : null; }) },
     shift: { label: 'Change in policies', title: 'Change in Flood Insurance Policies', shift: true, fmt: v => (v > 0 ? '+' : v < 0 ? '\u2212' : '') + Math.round(Math.abs(v) * 100) + '%',
         agg: rows => { const a = nfSum(rows, r => r.pol[nf.s0] ? r.pol[nf.s0].n : null) || 0, b = nfSum(rows, r => r.pol[nf.s1] ? r.pol[nf.s1].n : null) || 0; return Math.max(a, b) >= NF_SHIFT_MIN ? (a ? (b - a) / a : 1) : null; } },
-    ml: { label: 'Repeatedly flooded properties', title: 'Properties Flooded More Than Once', fmt: v => fmtInt(v), agg: rows => nfSum(rows, r => r.ml ? r.ml.props : null) },
+    ml: { label: 'Repetitive flood loss properties', title: 'Repetitive Flood Loss Properties', fmt: v => fmtInt(v), agg: rows => nfSum(rows, r => r.ml ? r.ml.props : null) },
 };
 Object.values(NF_MEASURES).forEach(m => { m.val = r => m.agg([r]); });
-const nfMeasureSpan = () => nf.measure === 'claims' ? `, ${nf.from}\u2013${nf.to}` : nf.measure === 'shift' && NF.snaps.length ? `, ${NF.snaps[nf.s0].slice(0, 4)}\u2013${NF.snaps[nf.s1].endsWith('12-31') ? NF.snaps[nf.s1].slice(0, 4) : nfSnapLabel(NF.snaps[nf.s1])}` : '';
+const nfMeasureSpan = () => nf.measure === 'claims' ? `, ${nf.from}\u2013${nf.to}` : nf.measure === 'shift' && NF.snaps.length ? `, ${NF.snaps[nf.s0].slice(0, 4)}\u2013${NF.snaps[nf.s1].slice(0, 4)}` : '';
 // Draw a change ("shift") map: a pale base, then one slanted arrow per place at its center.
 function nfShiftArrows(svg, items, scale) {
     const vals = items.map(d => Math.abs(d.v)), cap = d3.quantile(vals.sort(d3.ascending), 0.95) || 1;
@@ -3256,10 +3334,7 @@ function nfShiftArrows(svg, items, scale) {
     return cap;
 }
 function nfShiftLegend(cap, unit) {
-    const m = NF_MEASURES.shift;
-    $('nfMapRamp').innerHTML = `<span><svg width="30" height="16"><line x1="4" y1="14" x2="24" y2="3" stroke="${ACCENT}" stroke-width="1.5"/><path d="M24,3 l-6,1 l3,4z" fill="${ACCENT}"/></svg> More policies</span>` +
-        `<span><svg width="30" height="16"><line x1="26" y1="14" x2="6" y2="3" stroke="#c2571a" stroke-width="1.5"/><path d="M6,3 l6,1 l-3,4z" fill="#c2571a"/></svg> Fewer policies</span>` +
-        `<span style="font-size:11px">Arrow length grows with the size of the change, up to ${m.fmt(cap).replace('+', '')} or more. Hover over a ${unit} for its numbers.</span>`;
+    $('nfMapRamp').innerHTML = '';   // Andy (Dec 23): the map note explains the arrows
 }
 const nfStateGroups = () => d3.group([...NF.counties.values()], r => r.state);
 const nfByState = () => !nf.state && nf.geo === 'state';
@@ -3268,7 +3343,7 @@ const nfMeasureSub = () => ({
     penSfha: 'Residential policies as a share of residential buildings inside FEMA\u2019s high-risk flood zone. Places with fewer than 25 such buildings are left blank.',
     policies: `Policies in force on ${NF.snaps.length ? nfSnapLabel(NF.snaps[NF.snaps.length - 1]) : 'the latest date'}, by the Census tract of the insured property.`,
     claims: `Claims paid for floods from ${nf.from} to ${nf.to}, ${nf.adj ? CPI_BASE + ' dollars' : 'not adjusted for inflation'}.`,
-    shift: `Percent change in policies in force from ${NF.snaps[nf.s0] ? nfSnapLabel(NF.snaps[nf.s0]) : ''} to ${NF.snaps[nf.s1] ? nfSnapLabel(NF.snaps[nf.s1]) : ''}. Arrows lean right and are blue where policies grew, and lean left and are orange where they fell; longer arrows mean bigger changes. Places with fewer than ${NF_SHIFT_MIN} policies at both dates are left out.`,
+    shift: `Percent change in policies in force from ${NF.snaps[nf.s0] ? nfSnapLabel(NF.snaps[nf.s0]) : ''} to ${NF.snaps[nf.s1] ? nfSnapLabel(NF.snaps[nf.s1]) : ''}. Blue areas indicate places where policies grew, and orange where they fell; longer arrows mean bigger changes. Places with fewer than ${NF_SHIFT_MIN} policies at both dates are not indicated.`,
     ml: 'Properties with more than one NFIP claim, as FEMA currently counts them, including those since mitigated.',
 }[nf.measure]);
 
@@ -3279,7 +3354,7 @@ function renderNFMap() {
     $('nfShiftRow').style.display = nf.measure === 'shift' ? '' : 'none'; $('nfYearsRow').style.display = nf.measure === 'shift' ? 'none' : '';
     if (nfByState()) return renderNFStateMap(m);
     $('nfMapTitle').textContent = `${m.title} by County` + nfMeasureSpan();
-    $('nfMapSub').textContent = nfMeasureSub() + ' Click a county to see its record.';
+    $('nfMapSub').textContent = nfMeasureSub();
     // Zoom to the chosen state; otherwise show the whole country.
     let vb = [0, 0, 975, 610];
     const stF = nf.state && FIPS[nf.state] ? topojson.feature(nfTopo, nfTopo.objects.states).features.find(f => f.id === FIPS[nf.state]) : null;
@@ -3314,17 +3389,16 @@ function renderNFMap() {
     const lows = [d3.min(pos) ?? 0, ...color.quantiles()];
     $('nfMapRamp').innerHTML = `<span>${esc(m.label)}</span>` + color.range().map((c, i) =>
         `<span style="display:inline-flex;flex-direction:column;align-items:center"><i style="display:block;width:34px;height:10px;background:${c}"></i><span style="font-size:10px">${m.fmt(lows[i])}</span></span>`).join('') +
-        `<span style="display:inline-flex;flex-direction:column;align-items:center"><i style="display:block;width:34px;height:10px;background:#f7f7f7;border:1px solid #ddd"></i><span style="font-size:10px">none or n/a</span></span>` +
-        `<span style="font-size:11px">Each color holds about the same number of counties.</span>`;
+        `<span style="display:inline-flex;flex-direction:column;align-items:center"><i style="display:block;width:34px;height:10px;background:#f7f7f7;border:1px solid #ddd"></i><span style="font-size:10px">none or n/a</span></span>`;
     }
     const tg = d3.group([...NF.counties.values()].filter(r => TERR_FIPS[r.fips.slice(0, 2)] || ['PR', 'VI', 'GU', 'AS', 'MP'].includes(r.state)), r => r.state);
     const tl = [...tg].map(([c, rows]) => [c, m.agg(rows)]).filter(([, v]) => v !== null && v !== undefined);
-    $('nfMapMissing').textContent = tl.length ? 'Not on map: ' + tl.map(([c, v]) => `${stateNames.get(c) || c} ${m.fmt(v)}`).join(' \u00b7 ') + '. Search for their municipios and districts above.' : '';
+    $('nfMapMissing').textContent = tl.length ? 'Not on map: ' + tl.map(([c, v]) => `${stateNames.get(c) || c} ${m.fmt(v)}`).join(' \u00b7 ') + '.' : '';
 }
 
 function renderNFStateMap(m) {
     $('nfMapTitle').textContent = `${m.title} by State` + nfMeasureSpan();
-    $('nfMapSub').textContent = nfMeasureSub() + ' Click a state to see its counties.';
+    $('nfMapSub').textContent = nfMeasureSub();
     const groups = nfStateGroups(), vmap = new Map([...groups].map(([c, rows]) => [c, m.agg(rows)]));
     const pos = [...vmap.values()].filter(v => v !== null && v > 0);
     const color = d3.scaleQuantile().domain(pos.length ? pos : [0, 1]).range(d3.quantize(d3.interpolateRgb('#cfdbe8', ACCENT), 7));
@@ -3344,8 +3418,7 @@ function renderNFStateMap(m) {
     } else {
     const lows = [d3.min(pos) ?? 0, ...color.quantiles()];
     $('nfMapRamp').innerHTML = `<span>${esc(m.label)}</span>` + color.range().map((c, i) =>
-        `<span style="display:inline-flex;flex-direction:column;align-items:center"><i style="display:block;width:34px;height:10px;background:${c}"></i><span style="font-size:10px">${m.fmt(lows[i])}</span></span>`).join('') +
-        `<span style="font-size:11px">Each color holds about the same number of states.</span>`;
+        `<span style="display:inline-flex;flex-direction:column;align-items:center"><i style="display:block;width:34px;height:10px;background:${c}"></i><span style="font-size:10px">${m.fmt(lows[i])}</span></span>`).join('');
     }
     const terr = ['PR', 'VI', 'GU', 'AS', 'MP'].filter(c => groups.has(c)).map(c => [c, vmap.get(c)]).filter(([, v]) => v !== null && v !== undefined);
     $('nfMapMissing').textContent = terr.length ? 'Not on map: ' + terr.map(([c, v]) => `${stateNames.get(c) || c} ${v === null || v === undefined ? 'n/a' : m.fmt(v)}`).join(' \u00b7 ') + '.' : '';
@@ -3377,26 +3450,33 @@ function renderNFProfile() {
         card(`Claims paid, ${nf.from}\u2013${nf.to}`, money(d3.sum(inRange, d => d.d)) || '$0', `${fmtInt(d3.sum(inRange, d => d.paidN))} claims with a payment` + (biggest && biggest.d > 0 ? `; costliest year <b>${biggest.year}</b>` : '')) +
         card('Policies in force', last ? fmtInt(last.n) : 'n/a', last ? `On ${nfSnapLabel(last.snap)}` + (first && first !== last ? `; ${fmtInt(first.n)} at end of ${first.snap.slice(0, 4)}` : '') : '') +
         card('Homes insured', sum('structures') ? pctFmt(sum('inForce') / sum('structures')) : 'n/a', sum('structures') ? `${fmtInt(sum('inForce'))} of ${fmtInt(sum('structures'))} homes. High-risk zone: <b>${sum('structuresSfha') ? pctFmt(sum('inForceSfha') / sum('structuresSfha')) : 'n/a'}</b>` : 'No FEMA estimate for this area') +
-        card('Flooded more than once', fmtInt(msum('props')), msum('props') ? `${fmtInt(msum('srl'))} severe repetitive loss; ${fmtInt(msum('mitigated'))} mitigated; ${fmtInt(msum('insured'))} insured now` : 'No properties listed');
+        card('Repetitive flood loss properties', fmtInt(msum('props')), msum('props') ? `${fmtInt(msum('srl'))} severe repetitive loss; ${fmtInt(msum('mitigated'))} mitigated; ${fmtInt(msum('insured'))} insured now` : 'No properties listed');
     renderNFClaims(pl); renderNFPolicies(pl);
 }
 
+// Ranking for the table under the map. The change map has no table of its own (Andy, Dec 23): it shows the share of homes insured instead.
+const nfTopKey = () => nf.measure === 'shift' ? 'pen' : nf.measure;
+const NF_PEN_MIN_HOMES = { pen: 1000, penSfha: 250 };   // counties ranked by share insured need at least this many homes (in the high-risk zone for penSfha); rates over 100% (FEMA's building count is incomplete) are left out
+const nfTopByState = () => nf.topGeo === 'state';   // the table has its own States / Counties switch (Andy, Dec 23)
 function nfTopRows() {
-    const m = NF_MEASURES[nf.measure];
-    if (nfByState()) return [...nfStateGroups()].filter(([c]) => c && stateNames.has(c)).map(([c, rows]) => ({ r: { fips: c, label: stateNames.get(c) || c, isState: true }, v: m.agg(rows) }))
-        .filter(d => d.v !== null && (nf.measure === 'shift' || d.v > 0)).sort((a, b) => nf.measure === 'shift' ? a.v - b.v : b.v - a.v);
+    const key = nfTopKey(), m = NF_MEASURES[key], pen = key === 'pen' || key === 'penSfha';
+    const penOk = r => !pen || (r.pen && (key === 'pen' ? r.pen.structures : r.pen.structuresSfha) >= NF_PEN_MIN_HOMES[key]);
+    if (nfTopByState()) return [...nfStateGroups()].filter(([c]) => c && stateNames.has(c)).map(([c, rows]) => ({ r: { fips: c, label: stateNames.get(c) || c, isState: true }, v: m.agg(rows) }))
+        .filter(d => d.v !== null && d.v > 0 && (!pen || d.v <= 1)).sort((a, b) => b.v - a.v);
     return [...NF.counties.values()].filter(r => !r.fips.startsWith('X') && (!nf.state || r.state === nf.state))
-        .map(r => ({ r, v: m.val(r) })).filter(d => d.v !== null && (nf.measure === 'shift' || d.v > 0)).sort((a, b) => nf.measure === 'shift' ? a.v - b.v : b.v - a.v);
+        .filter(penOk).map(r => ({ r, v: m.val(r) })).filter(d => d.v !== null && d.v > 0 && (!pen || d.v <= 1)).sort((a, b) => b.v - a.v);
 }
 function renderNFTop() {
-    const m = NF_MEASURES[nf.measure], rows = nfTopRows(), n = nf.topAll ? 50 : 15, shown = rows.slice(0, n), max = d3.max(shown, d => d.v) || 1;
-    const scaleMax = nf.measure.startsWith('pen') ? 1 : nf.measure === 'shift' ? (d3.max(shown, d => Math.abs(d.v)) || 1) : max;
-    $('nfTopTitle').textContent = (nf.measure === 'shift' ? `${Math.min(n, rows.length)} ${nfByState() ? 'States and Territories' : 'Counties'} With the Largest Drop in Flood Insurance Policies` : `Top ${Math.min(n, rows.length)} ${nfByState() ? 'States and Territories' : 'Counties'} by ${m.title.replace(/^Flood Insurance /, '')}`) + nfMeasureSpan() + (nf.state ? `, ${stateNames.get(nf.state) || nf.state}` : '');
+    setPills($('nfTopGeo'), 'tg', nf.topGeo);
+    const key = nfTopKey(), m = NF_MEASURES[key], rows = nfTopRows(), n = nf.topAll ? 50 : 15, shown = rows.slice(0, n), max = d3.max(shown, d => d.v) || 1;
+    const scaleMax = key.startsWith('pen') ? 1 : max;
+    $('nfTopTitle').textContent = `Top ${Math.min(n, rows.length)} ${nfTopByState() ? 'States and Territories' : 'Counties'} by ${m.title.replace(/^Flood Insurance /, '')}` + (key === nf.measure ? nfMeasureSpan() : '') + (nf.state && !nfTopByState() ? `, ${stateNames.get(nf.state) || nf.state}` : '');
+    $('nfTopNote').textContent = key.startsWith('pen') && !nfTopByState() ? `Counties with fewer than ${fmtInt(NF_PEN_MIN_HOMES[key])} homes${key === 'penSfha' ? ' in the high-risk zone' : ''} are left out, as are rates above 100%, which happen where FEMA's count of homes is incomplete.` : '';
     $('nfTopAll').textContent = nf.topAll ? 'Show top 15' : 'Show top 50';
-    $('nfTop').innerHTML = `<tr><th></th><th>${nfByState() ? 'State' : 'County'}</th><th></th><th class="num">${esc(m.label)}</th></tr>` + shown.map((d, i) =>
-        `<tr class="click ${d.r.fips === nf.county ? 'sel' : ''}" data-k="${esc(d.r.fips)}"><td class="rank">${i + 1}</td><td class="name">${esc(d.r.label)}</td>
+    $('nfTop').innerHTML = `<tr><th></th><th>${nfTopByState() ? 'State' : 'County'}</th><th></th><th class="num">${esc(m.label)}</th></tr>` + shown.map((d, i) =>
+        `<tr class="click ${d.r.fips === (nfTopByState() ? nf.state : nf.county) ? 'sel' : ''}" data-k="${esc(d.r.fips)}"><td class="rank">${i + 1}</td><td class="name">${esc(d.r.label)}</td>
         <td class="barcell"><div class="bar"><span style="width:${(100 * Math.abs(d.v) / scaleMax).toFixed(1)}%;${d.v < 0 ? 'background:#c2571a' : ''}"></span></div></td><td class="num">${m.fmt(d.v)}</td></tr>`).join('');
-    $('nfTop').querySelectorAll('tr.click').forEach(tr => tr.addEventListener('click', () => nfByState() ? nfSelectState(tr.dataset.k) : nfSelect(tr.dataset.k)));
+    $('nfTop').querySelectorAll('tr.click').forEach(tr => tr.addEventListener('click', () => nfTopByState() ? nfSelectState(tr.dataset.k) : nfSelect(tr.dataset.k)));
 }
 function renderNFEvents() {
     const ev = nfEventsAdj(true).slice(0, 15), max = d3.max(ev, d => d.d) || 1;
@@ -3414,6 +3494,7 @@ const DATASETS = {
     nfclaims: 'https://www.fema.gov/api/open/v3/NfipClaims', nfpol: 'https://www.fema.gov/api/open/v3/NfipPolicies',
     pafpd: 'https://www.fema.gov/api/open/v2/PublicAssistanceFundedProjectsDetails', paapps: 'https://www.fema.gov/api/open/v1/PublicAssistanceApplicants',
     riihp: 'https://www.fema.gov/api/open/v2/RegistrationIntakeIndividualsHouseholdPrograms', haowners: 'https://www.fema.gov/api/open/v2/HousingAssistanceOwners', harenters: 'https://www.fema.gov/api/open/v2/HousingAssistanceRenters',
+    ddsc: 'https://www.fema.gov/api/open/v2/DisasterDeclarationsSummaries (county designations)',
     nfpen: 'https://www.fema.gov/api/open/v1/NfipResidentialPenetrationRates', nfml: 'https://www.fema.gov/api/open/v1/NfipMultipleLossProperties',
 };
 const HM_FILTER = () => `Years ${hm.from}-${hm.to}; place: ${hmPlace()}`;
@@ -3422,6 +3503,7 @@ const T2_FILTER = () => 'Major disaster requests decided since 2025-01-20 (secon
 const EXPLORER_FILTER = () => `Years ${ui.from}-${ui.to}; declaration type: ${ui.type || 'all'}; place: ${placeLabel()}; aid in ${declAdj ? CPI_BASE + ' dollars (CPI-U by year declared)' : 'nominal dollars'}`;
 const EARLY = 'Days to decision are blank before 1973 and aid before 1999 because the source data cannot support them.';
 const META = {
+    factsheet: () => ['Fact sheet (Alpha: figures not yet checked)', `Place: ${fs.place && fsPlaces ? fsPlaces.get(fs.place).label : 'none'}; years ${fs.from}-${fs.to}; dollars: ${fsDollars()}; sections: ${['decl', 'ia', 'pa', 'nf'].filter(k => fs[k]).join(', ')}; COVID-19 in Public Assistance ${fs.covid ? 'included' : 'left out'}`, ['decl', 'den', 'summ', 'ddsc', 'riihp', 'pafpd', 'nfpol', 'nfclaims', 'nfpen', 'nfml'], 'County population: U.S. Census Bureau 2020 (estimates base). Flood insurance policies and claims come from a summary file built from the listed endpoints. Hazard Mitigation is not included.'],
     payears: () => ['Public Assistance money committed by year declared and type of work', `${PA_FIRST_YEAR}-present; COVID-19 ${pa.covid ? 'included' : 'left out'}; ` + (pa.adj ? `adjusted to ${CPI_BASE} dollars with CPI-U` : 'not adjusted for inflation'), ['pafpd'], "Federal share obligated, from FEMA's Public Assistance Funded Projects Details. From a summary built ${PA.S.built}. Latest year is partial."],
     paplaces: () => ['Public Assistance money committed by ' + (paByState() ? 'state' : 'county'), `Years declared ${paSpan()}; type of work: ${pa.cat || 'all'}; COVID-19 ${pa.covid ? 'included' : 'left out'}`, ['pafpd'], "Federal share obligated, from FEMA's Public Assistance Funded Projects Details. Statewide projects and projects with no county are in state totals only. Per person uses 2020 Census population. From a summary built ${PA.S.built}."],
     paplacecats: () => ['Public Assistance money by type of work', `Place: ${paPlace().name}; years declared ${paSpan()}; COVID-19 ${pa.covid ? 'included' : 'left out'}`, ['pafpd'], "Federal share obligated, from FEMA's Public Assistance Funded Projects Details. From a summary built ${PA.S.built}."],
@@ -3556,6 +3638,311 @@ function setup() {
     let t; addEventListener('resize', () => { clearTimeout(t); t = setTimeout(() => { renderFeature(); render(); if ($('panel-hm').classList.contains('on') && hmApps.length) renderHM(); if ($('panel-nfip').classList.contains('on') && NF) renderNF(); if ($('panel-ia').classList.contains('on') && IA) renderIA(); if ($('panel-pa').classList.contains('on') && PA) renderPA(); }, 200); });
 }
 
+/* ============================== Fact sheet creator (Alpha) ============================== */
+// Builds a printable summary for one state, territory or county from the data the other tabs already use.
+// Hazard Mitigation is left out on purpose: its only county field is free text ("benefiting counties").
+const FS_POP_URL = 'data/county-pop.js', FS_START_HASH = location.hash;   // the tab click below rewrites the address, so keep the original
+const fs = { place: '', from: null, to: null, adj: true, decl: true, ia: true, pa: true, nf: true, charts: true, tables: true, covid: false, rows: [] };
+let fsLoaded = null, fsPlaces = null;
+const fsDDS = new Map();   // county declarations loaded live, by county FIPS
+const FS_TYPES = [['Major Disaster', 'Major disasters', '#003366'], ['Emergency', 'Emergencies', '#8fb0cf'], ['Fire Management', 'Fire management grants', '#e3a36b']];
+const FS_DDS_TYPE = { DR: 'Major Disaster', EM: 'Emergency', FM: 'Fire Management' };
+
+function loadFS() {
+    if (fsLoaded) return fsLoaded;
+    $('fsLoading').style.display = 'block';
+    fsLoaded = (async () => {
+        await declReady;
+        await Promise.all([loadIA(), loadPA(), loadNFIP(), window.COUNTY_POP_2020 ? null : loadScript(FS_POP_URL)]);
+        if (!IA || !PA || !NF) throw new Error('one of the data files did not load');
+        if (!window.COUNTY_POP_2020) throw new Error('county population file is missing');
+        fsSetup(await getCountyTopo());
+        $('fsLoading').style.display = 'none';
+        $('fsBody').style.display = 'block';
+        fsRender();
+    })().catch(err => {
+        $('fsLoading').style.display = 'none';
+        $('fsError').style.display = 'block';
+        $('fsError').textContent = 'Could not load the data for the fact sheet (' + err.message + '). Please try again later.';
+        fsLoaded = null;
+    });
+    return fsLoaded;
+}
+
+// County names in the map file have no suffix; add the usual one for the state.
+function fsCountyLabel(fips, name, st) {
+    const city = +fips.slice(2) >= 500 && ['VA', 'MD', 'MO', 'NV'].includes(st);
+    const suffix = /(County|Parish|Borough|Census Area|Municipio|Municipality|city|City|District|Island|Islands)$/.test(name) ? '' : city ? ' city'
+        : st === 'LA' ? ' Parish' : st === 'PR' ? ' Municipio' : ['AK', 'VI', 'GU', 'MP', 'AS'].includes(st) ? '' : ' County';
+    return `${name}${suffix}, ${stateNames.get(st) || st}`;
+}
+function fsSetup(topo) {
+    const list = [];
+    [...stateNames].forEach(([code, name]) => list.push({ key: code, kind: 'state', label: name }));
+    topojson.feature(topo, topo.objects.counties).features.forEach(f => {
+        const fips = String(f.id).padStart(5, '0'), st = FIPS_STATE.get(fips.slice(0, 2)) || TERR_FIPS[fips.slice(0, 2)];
+        if (st) list.push({ key: fips, kind: 'county', state: st, label: fsCountyLabel(fips, f.properties.name, st) });
+    });
+    list.sort((a, b) => (a.kind === b.kind ? 0 : a.kind === 'state' ? -1 : 1) || a.label.localeCompare(b.label));
+    fsPlaces = new Map(list.map(p => [p.key, p]));
+    const byLabel = new Map(list.map(p => [p.label.toLowerCase(), p.key]));
+    $('fsPlaceList').innerHTML = list.map(p => `<option value="${esc(p.label)}">`).join('');
+    const maxYear = d3.max(declarations, d => d.year);
+    for (let y = 1953; y <= maxYear; y++) { $('fsFrom').add(new Option(y, y)); $('fsTo').add(new Option(y, y)); }
+    // Start from the address (#factsheet/48201/2005-2025) when there is one.
+    const [panel, key, span] = FS_START_HASH.slice(1).split('/');
+    const [f, t] = (span || '').split('-').map(Number);
+    fs.from = f >= 1953 && f <= maxYear ? f : 2005; fs.to = t >= fs.from && t <= maxYear ? t : maxYear;
+    if (panel === 'factsheet' && key && fsPlaces.has(key)) { fs.place = key; $('fsPlace').value = fsPlaces.get(key).label; }
+    $('fsFrom').value = fs.from; $('fsTo').value = fs.to;
+    const pick = () => { const k = byLabel.get($('fsPlace').value.trim().toLowerCase()); if (k && k !== fs.place) { fs.place = k; fsRender(); } };
+    $('fsPlace').addEventListener('change', pick); $('fsPlace').addEventListener('input', pick);
+    const onYears = () => { let a = +$('fsFrom').value, b = +$('fsTo').value; if (a > b) [a, b] = [b, a]; fs.from = a; fs.to = b; $('fsFrom').value = a; $('fsTo').value = b; fsRender(); };
+    $('fsFrom').addEventListener('change', onYears); $('fsTo').addEventListener('change', onYears);
+    document.querySelectorAll('#panel-factsheet input[data-fs]').forEach(c => c.addEventListener('change', () => { fs[c.dataset.fs] = c.checked; fsRender(); }));
+    $('fsAdjPills').querySelectorAll('.pill').forEach(p => p.addEventListener('click', () => { fs.adj = p.dataset.adj === '1'; setPills($('fsAdjPills'), 'adj', p.dataset.adj); fsRender(); }));
+    $('fsPrint').addEventListener('click', fsPrint);
+}
+
+const fsAdjF = y => fs.adj ? cpiFor(CPI_BASE) / (cpiFor(Math.max(y, 1978)) || cpiFor(CPI_BASE)) : 1;
+const fsDollars = () => fs.adj ? `${CPI_BASE} dollars` : 'not adjusted for inflation';
+const fsSpan = (a, b) => a === b ? `${a}` : `${a}\u2013${b}`;
+const fsCard = (k, v, cmp) => `<div class="fstat"><div class="k">${k}</div><div class="v ok">${v}</div><div class="cmp">${cmp || ''}</div></div>`;
+const fsMoney = v => money(v) || '$0';
+function fsRow(section, measure, value, note) { fs.rows.push({ place: fsPlaces.get(fs.place).label, years: fsSpan(fs.from, fs.to), section, measure, value: value === null || value === undefined ? '' : value, note: note || '' }); }
+
+// A small bar chart by year, drawn as SVG text so it prints sharply. series: [{key, label, color}]; data: [{year, key: value}].
+function fsChart(data, series, fmt, title) {
+    if (!fs.charts) return '';
+    const W = 680, H = 190, m = { t: 22, r: 8, b: 22, l: 52 }, iw = W - m.l - m.r, ih = H - m.t - m.b;
+    if (!data.length) return '';
+    const years = d3.range(d3.min(data, d => d.year), d3.max(data, d => d.year) + 1);
+    const byYear = new Map(data.map(d => [d.year, d]));
+    const max = d3.max(years, y => d3.sum(series, s => (byYear.get(y) || {})[s.key] || 0)) || 1;
+    const x = d3.scaleBand(years, [0, iw]).padding(0.15), yS = d3.scaleLinear([0, max], [ih, 0]).nice();
+    const ticks = yS.ticks(4);
+    let g = ticks.map(t => `<line x1="0" x2="${iw}" y1="${yS(t)}" y2="${yS(t)}" stroke="#e5e5e5"/><text x="-6" y="${yS(t) + 4}" text-anchor="end" font-size="11" fill="#666">${esc(fmt(t))}</text>`).join('');
+    years.forEach(y => { let base = 0; const d = byYear.get(y) || {};
+        series.forEach(s => { const v = d[s.key] || 0; if (v > 0) g += `<rect x="${x(y)}" y="${yS(base + v)}" width="${x.bandwidth()}" height="${yS(base) - yS(base + v)}" fill="${s.color}"/>`; base += v; }); });
+    const step = years.length > 30 ? 10 : years.length > 12 ? 5 : years.length > 6 ? 2 : 1;
+    years.forEach(y => { if ((y % step === 0) || years.length <= 6) g += `<text x="${x(y) + x.bandwidth() / 2}" y="${ih + 15}" text-anchor="middle" font-size="11" fill="#666">${y}</text>`; });
+    const key = series.length > 1 ? `<div class="fs-key">${series.map(s => `<span><i style="background:${s.color}"></i>${esc(s.label)}</span>`).join('')}</div>` : '';
+    return `<div class="fs-chart"><div class="fs-chart-title">${esc(title)}</div>${key}<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(title)}"><g transform="translate(${m.l},${m.t})">${g}<line x1="0" x2="${iw}" y1="${ih}" y2="${ih}" stroke="#999"/></g></svg></div>`;
+}
+const fsTable = (head, rows) => fs.tables && rows.length ? `<table class="fs-table"><tr>${head.map((h, i) => `<th${i ? ' class="num"' : ''}>${h}</th>`).join('')}</tr>${rows.map(r => `<tr>${r.map((c, i) => `<td${i ? ' class="num"' : ''}>${c}</td>`).join('')}</tr>`).join('')}</table>` : '';
+const fsDisName = (type, dn, st, name, year) => `${type === 'Emergency' ? 'EM' : type === 'Fire Management' ? 'FM' : 'DR'}-${dn}-${st}: ${esc(titleCase(name))} (${year})`;
+
+async function fsRender() {
+    const sheet = $('fsSheet');
+    fs.rows = [];
+    if (!fs.place) { sheet.innerHTML = '<p class="fs-empty">Type a state, territory or county above to build a fact sheet.</p>'; $('fsStatus').textContent = ''; return; }
+    history.replaceState(null, '', `#factsheet/${fs.place}/${fs.from}-${fs.to}`);
+    const P = fsPlaces.get(fs.place), isCounty = P.kind === 'county', st = isCounty ? P.state : P.key;
+    const pop = isCounty ? (COUNTY_POP_2020[P.key] ?? null) : (POP2020[st] ?? null);
+    if (isCounty && !fsDDS.has(P.key)) {
+        $('fsStatus').textContent = 'Loading this county\u2019s declarations from OpenFEMA\u2026';
+        try {
+            const rows = await fetchAll('v2', 'DisasterDeclarationsSummaries', { $filter: `fipsStateCode eq '${P.key.slice(0, 2)}' and fipsCountyCode eq '${P.key.slice(2)}'`,
+                $select: 'disasterNumber,declarationDate,declarationType,incidentType,declarationTitle,ihProgramDeclared,iaProgramDeclared,paProgramDeclared,hmProgramDeclared' });
+            fsDDS.set(P.key, rows);
+        } catch (e) { fsDDS.set(P.key, null); }
+        $('fsStatus').textContent = '';
+        if (fsPlaces.get(fs.place) !== P) return;   // the user picked another place while this loaded
+    }
+    const created = new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
+    let html = `<div class="fs-head"><div class="fs-kicker">FEMA fact sheet <span class="alpha">Alpha</span> <span class="fs-warn">Figures not yet checked</span></div>
+        <h2>${esc(P.label)}</h2>
+        <div class="fs-meta">Years ${fsSpan(fs.from, fs.to)} (by year declared unless noted) &middot; Dollars ${fsDollars()} &middot; 2020 population ${pop ? fmtInt(pop) : 'not available'} &middot; Created ${created} from OpenFEMA</div></div>`;
+    fsRow('Place', '2020 population', pop, isCounty ? 'Census Bureau county estimates base, April 1, 2020' : '2020 Census');
+    if (fs.decl) html += isCounty ? fsDeclCounty(P, fsDDS.get(P.key)) : fsDeclState(st);
+    if (fs.ia) html += fsIA(P, isCounty, st, pop);
+    if (fs.pa && !isCounty) html += fsPA(P, isCounty, st, pop);   // PA left off county sheets (Andy, Dec 23): FEMA records the applicant's home county
+    if (fs.nf) html += fsNF(P, isCounty, st);
+    html += fsNotes(isCounty);
+    sheet.innerHTML = html;
+}
+
+function fsDeclState(st) {
+    const rows = declarations.filter(d => d.stateCode === st && d.year >= fs.from && d.year <= fs.to);
+    const den = denials.filter(d => d.stateCode === st && d.year >= fs.from && d.year <= fs.to);
+    const n = t => rows.filter(d => d.declarationType === t).length;
+    const majors = rows.filter(d => d.declarationType === 'Major Disaster');
+    const reqApproved = rows.filter(d => d.requested).length, decided = reqApproved + den.length;
+    const days = median(majors.map(d => d.days));
+    const aidRows = rows.filter(d => 'nIhp' in d);
+    const aid = aidRows.length ? d3.sum(aidRows, d => ((d.nIhp || 0) + (d.nPa || 0) + (d.nHmgp || 0)) * fsAdjF(d.year)) : null;
+    const withIA = majors.filter(d => d.ihProgramDeclared).length;
+    const inc = d3.rollups(rows, v => v.length, d => d.incidentType).sort((a, b) => b[1] - a[1]).slice(0, 3);
+    fsRow('Declarations', 'Major disasters', n('Major Disaster')); fsRow('Declarations', 'Emergencies', n('Emergency')); fsRow('Declarations', 'Fire management grants', n('Fire Management'));
+    fsRow('Declarations', 'Requests denied (major disasters and emergencies)', den.length, 'Latest status of each request');
+    fsRow('Declarations', 'Share of requests approved', decided ? Math.round(1e4 * reqApproved / decided) / 1e4 : null);
+    fsRow('Declarations', 'Median days from request to approval, major disasters', days, 'From 1973 only');
+    fsRow('Declarations', 'FEMA aid to declarations (IHP + PA + HMGP)', aid === null ? null : Math.round(aid), `${fsDollars()}; from 1999 only`);
+    fsRow('Declarations', 'Major disasters that included household aid', withIA);
+    const aidNote = fs.from < AID_FROM ? `, ${AID_FROM} on` : '';
+    let h = `<section class="fs-sec"><h3>Disaster Declarations</h3><div class="fstats">
+        ${fsCard('Major disasters', fmtInt(n('Major Disaster')), `${fmtInt(withIA)} included household aid`)}
+        ${fsCard('Emergencies', fmtInt(n('Emergency')), `Plus ${fmtInt(n('Fire Management'))} fire management grants`)}
+        ${fsCard('Requests denied', fmtInt(den.length), decided ? `${pctFmt(reqApproved / decided)} of decided requests approved` : '')}
+        ${fsCard('FEMA aid to declarations', aid === null ? 'n/a' : fsMoney(aid), `Household aid, Public Assistance and HMGP${aidNote}`)}
+        </div>
+        <p class="fs-text">The most common incident types were ${inc.length ? inc.map(([t, c]) => `${esc(t.toLowerCase())} (${c})`).join(', ') : 'none'}.${days !== null ? ` The typical major disaster was approved ${Math.round(days)} days after the request.` : ''}</p>`;
+    const byYear = d3.rollups(rows, v => Object.fromEntries(FS_TYPES.map(([t]) => [t, v.filter(d => d.declarationType === t).length])), d => d.year).map(([year, o]) => ({ year, ...o }));
+    if (rows.length) h += fsChart(byYear.length ? fsFill(byYear) : [], FS_TYPES.map(([key, label, color]) => ({ key, label, color })), v => fmtInt(v), 'Declarations by year');
+    const recent = [...majors].sort((a, b) => b.declarationDate.localeCompare(a.declarationDate)).slice(0, 8);
+    h += fsTable(['Most recent major disasters', 'Declared', 'Household aid', 'FEMA aid'], recent.map(d => [fsDisName(d.declarationType, d.disasterNumber, d.stateCode, d.disasterName, d.year),
+        d.declarationDate.slice(0, 10), d.ihProgramDeclared ? 'Yes' : 'No', 'nIhp' in d ? fsMoney(((d.nIhp || 0) + (d.nPa || 0) + (d.nHmgp || 0)) * fsAdjF(d.year)) : 'n/a']));
+    return h + '</section>';
+}
+// Fill missing years in the range with zeros so the bars line up with the years chosen.
+function fsFill(rows, from = fs.from, to = fs.to) {
+    const m = new Map(rows.map(r => [r.year, r]));
+    return d3.range(from, to + 1).map(y => m.get(y) || { year: y });
+}
+
+function fsDeclCounty(P, raw) {
+    if (raw === null) return `<section class="fs-sec"><h3>Disaster Declarations</h3><p class="fs-text">Could not load this county\u2019s declarations from OpenFEMA. Try again later.</p></section>`;
+    const byDn = new Map();
+    raw.forEach(r => { const y = yearOf(r.declarationDate); if (y < fs.from || y > fs.to) return;
+        const o = byDn.get(r.disasterNumber) || { dn: r.disasterNumber, date: r.declarationDate.slice(0, 10), year: y, type: FS_DDS_TYPE[r.declarationType] || r.declarationType, inc: r.incidentType, name: r.declarationTitle, ia: false, pa: false };
+        o.ia = o.ia || !!r.ihProgramDeclared || !!r.iaProgramDeclared; o.pa = o.pa || !!r.paProgramDeclared; byDn.set(r.disasterNumber, o); });
+    const rows = [...byDn.values()], n = t => rows.filter(d => d.type === t).length, majors = rows.filter(d => d.type === 'Major Disaster');
+    const ia = majors.filter(d => d.ia).length, paN = majors.filter(d => d.pa).length;
+    const inc = d3.rollups(rows, v => v.length, d => d.inc).sort((a, b) => b[1] - a[1]).slice(0, 3);
+    fsRow('Declarations', 'Major disasters that included this county', n('Major Disaster')); fsRow('Declarations', 'Emergencies that included this county', n('Emergency'));
+    fsRow('Declarations', 'Fire management grants that included this county', n('Fire Management'));
+    fsRow('Declarations', 'Major disasters with household aid in this county', ia); fsRow('Declarations', 'Major disasters with Public Assistance in this county', paN);
+    let h = `<section class="fs-sec"><h3>Disaster Declarations</h3><div class="fstats">
+        ${fsCard('Major disasters', fmtInt(n('Major Disaster')), 'That included this county')}
+        ${fsCard('Household aid', fmtInt(ia), 'Major disasters with Individual Assistance here')}
+        ${fsCard('Public Assistance', fmtInt(paN), 'Major disasters with Public Assistance here')}
+        ${fsCard('Emergencies', fmtInt(n('Emergency')), `Plus ${fmtInt(n('Fire Management'))} fire management grants`)}
+        </div>
+        <p class="fs-text">The most common incident types were ${inc.length ? inc.map(([t, c]) => `${esc(String(t).toLowerCase())} (${c})`).join(', ') : 'none'}. Denials and aid totals per declaration are kept by state, so they are on state sheets only.</p>`;
+    const byYear = d3.rollups(rows, v => Object.fromEntries(FS_TYPES.map(([t]) => [t, v.filter(d => d.type === t).length])), d => d.year).map(([year, o]) => ({ year, ...o }));
+    if (rows.length) h += fsChart(fsFill(byYear), FS_TYPES.map(([key, label, color]) => ({ key, label, color })), v => fmtInt(v), 'Declarations that included this county, by year');
+    const recent = majors.sort((a, b) => b.date.localeCompare(a.date)).slice(0, 8);
+    h += fsTable(['Most recent major disasters', 'Declared', 'Household aid here', 'Public Assistance here'], recent.map(d => [fsDisName(d.type, d.dn, P.state, d.name, d.year), d.date, d.ia ? 'Yes' : 'No', d.pa ? 'Yes' : 'No']));
+    return h + '</section>';
+}
+
+function fsIA(P, isCounty, st, pop) {
+    const a = Math.max(fs.from, IA_FIRST_YEAR), b = fs.to;
+    let h = `<section class="fs-sec"><h3>Individual Assistance</h3>`;
+    if (b < IA_FIRST_YEAR) return h + `<p class="fs-text">Household aid records start in ${IA_FIRST_YEAR}.</p></section>`;
+    const places = isCounty ? [IA.places.get(P.key)].filter(Boolean) : [...IA.places.values()].filter(p => p.state === st);
+    const t = { reg: 0, elig: 0, ihp: 0, ha: 0, ona: 0 }, byDis = new Map(), byYear = new Map();
+    places.forEach(p => p.byDis.forEach((v, dn) => { const D = IA.dis.get(dn); if (!D || !D.year || D.year < a || D.year > b) return; const f = fsAdjF(D.year);
+        t.reg += v.reg; t.elig += v.elig; t.ihp += v.ihp * f; t.ha += v.ha * f; t.ona += v.ona * f;
+        const o = byDis.get(dn) || { D, reg: 0, elig: 0, ihp: 0 }; o.reg += v.reg; o.elig += v.elig; o.ihp += v.ihp * f; byDis.set(dn, o);
+        const y = byYear.get(D.year) || { year: D.year, ha: 0, ona: 0 }; y.ha += v.ha * f; y.ona += v.ona * f; byYear.set(D.year, y); }));
+    const note = fs.from < IA_FIRST_YEAR ? ` Records start in ${IA_FIRST_YEAR}.` : '';
+    fsRow('Individual Assistance', 'Households that applied', t.reg, `Years ${fsSpan(a, b)}`); fsRow('Individual Assistance', 'Households approved for some aid', t.elig);
+    fsRow('Individual Assistance', 'Approval rate', t.reg ? Math.round(1e4 * t.elig / t.reg) / 1e4 : null);
+    fsRow('Individual Assistance', 'Aid approved (Individuals and Households Program)', Math.round(t.ihp), fsDollars());
+    fsRow('Individual Assistance', 'Housing assistance', Math.round(t.ha), fsDollars()); fsRow('Individual Assistance', 'Other needs assistance', Math.round(t.ona), fsDollars());
+    fsRow('Individual Assistance', 'Average aid per approved household', t.elig ? Math.round(t.ihp / t.elig) : null, fsDollars());
+    fsRow('Individual Assistance', 'Aid per resident', pop ? Math.round(100 * t.ihp / pop) / 100 : null, `${fsDollars()}; 2020 population`);
+    if (!t.reg) return h + `<p class="fs-text">No household aid registrations here for disasters declared ${fsSpan(a, b)}.${note}</p></section>`;
+    h += `<div class="fstats">
+        ${fsCard('Aid approved', fsMoney(t.ihp), `${fsMoney(t.ha)} housing, ${fsMoney(t.ona)} other needs`)}
+        ${fsCard('Households that applied', fmtInt(t.reg), `In ${fmtInt(byDis.size)} disasters`)}
+        ${fsCard('Approval rate', pctFmt(t.elig / t.reg), `${fmtInt(t.elig)} households approved for some aid`)}
+        ${fsCard('Average award', t.elig ? '$' + fmtInt(t.ihp / t.elig) : 'n/a', pop ? `Per approved household; $${fmtInt(t.ihp / pop)} per resident` : 'Per approved household')}
+        </div><p class="fs-text">Aid from the Individuals and Households Program, by year the disaster was declared, ${fsSpan(a, b)}.${note}</p>`;
+    h += fsChart(fsFill([...byYear.values()], a, b), [{ key: 'ha', label: 'Housing assistance', color: '#003366' }, { key: 'ona', label: 'Other needs assistance', color: '#8fb0cf' }], v => money(v) || '$0', 'Household aid approved by year declared');
+    const top = [...byDis.values()].sort((x, y) => y.ihp - x.ihp).slice(0, 6);
+    h += fsTable(['Disasters with the most household aid', 'Applied', 'Approval rate', 'Aid'], top.map(o => [fsDisName(o.D.type, o.D.dn, o.D.state, o.D.name, o.D.year), fmtInt(o.reg), pctFmt(o.reg ? o.elig / o.reg : null), fsMoney(o.ihp)]));
+    return h + '</section>';
+}
+
+function fsPA(P, isCounty, st, pop) {
+    const a = Math.max(fs.from, PA_FIRST_YEAR), b = fs.to;
+    let h = `<section class="fs-sec"><h3>Public Assistance</h3>`;
+    if (b < PA_FIRST_YEAR) return h + `<p class="fs-text">Public Assistance project records start in ${PA_FIRST_YEAR}.</p></section>`;
+    const places = isCounty ? [PA.places.get(P.key)].filter(Boolean) : [...PA.places.values()].filter(p => p.state === st);
+    const nc = PA.cats.length, cat = new Array(nc).fill(0), byDis = new Map(), byYear = new Map(); let amt = 0, n = 0;
+    places.forEach(p => p.byDis.forEach((v, dn) => { const D = PA.dis.get(dn); if (!D || D.year < a || D.year > b || (!fs.covid && D.covid)) return; const f = fsAdjF(D.year);
+        const s = d3.sum(v.cat) * f; v.cat.forEach((x, i) => { cat[i] += x * f; }); amt += s; n += v.n;
+        const o = byDis.get(dn) || { D, amt: 0, n: 0 }; o.amt += s; o.n += v.n; byDis.set(dn, o);
+        const y = byYear.get(D.year) || { year: D.year, amt: 0 }; y.amt += s; byYear.set(D.year, y); }));
+    const note = (fs.from < PA_FIRST_YEAR ? ` Records start in ${PA_FIRST_YEAR}.` : '') + (fs.covid ? '' : ' COVID-19 is left out.');
+    fsRow('Public Assistance', 'Obligated (federal share)', Math.round(amt), `${fsDollars()}; years ${fsSpan(a, b)}; COVID-19 ${fs.covid ? 'included' : 'left out'}`);
+    fsRow('Public Assistance', 'Obligated per resident', pop ? Math.round(100 * amt / pop) / 100 : null, fsDollars()); fsRow('Public Assistance', 'Projects', n);
+    fsRow('Public Assistance', 'Disasters with Public Assistance money', byDis.size);
+    PA.cats.forEach((c, i) => fsRow('Public Assistance', `Obligated: ${c} ${PA_CATS[c] ? PA_CATS[c][0] : ''}`, Math.round(cat[i]), fsDollars()));
+    if (!amt) return h + `<p class="fs-text">No Public Assistance obligations here for disasters declared ${fsSpan(a, b)}.${note}</p></section>`;
+    const big = cat.map((v, i) => [PA.cats[i], v]).sort((x, y) => y[1] - x[1])[0];
+    h += `<div class="fstats">
+        ${fsCard('Obligated', fsMoney(amt), 'Federal share committed, not necessarily paid')}
+        ${fsCard('Per resident', pop ? '$' + fmtInt(amt / pop) : 'n/a', '2020 population')}
+        ${fsCard('Projects', fmtInt(n), `In ${fmtInt(byDis.size)} disasters`)}
+        ${fsCard('Largest type of work', pctFmt(big[1] / amt), esc(PA_CATS[big[0]] ? PA_CATS[big[0]][0] : big[0]))}
+        </div><p class="fs-text">Public Assistance obligations to state and local governments, tribes and some nonprofits, by year the disaster was declared, ${fsSpan(a, b)}.${note}${isCounty ? ' Projects coded as statewide count on state sheets only.' : ''}</p>`;
+    if (fs.charts) h += `<div class="fs-chart"><div class="fs-chart-title">Obligations by type of work</div><table class="fs-bars">${cat.map((v, i) => [PA.cats[i], v]).filter(x => x[1] > 0).sort((x, y) => y[1] - x[1])
+        .map(([c, v]) => `<tr><td>${c}. ${esc(PA_CATS[c] ? PA_CATS[c][0] : c)}</td><td class="bar"><span style="width:${(100 * v / big[1]).toFixed(1)}%;background:${PA_CATS[c] ? PA_CATS[c][1] : '#999'}"></span></td><td class="num">${fsMoney(v)}</td></tr>`).join('')}</table></div>`;
+    h += fsChart(fsFill([...byYear.values()], a, b), [{ key: 'amt', label: 'Obligated', color: '#003366' }], v => money(v) || '$0', 'Obligations by year declared');
+    const top = [...byDis.values()].sort((x, y) => y.amt - x.amt).slice(0, 6);
+    h += fsTable(['Disasters with the most Public Assistance', 'Projects', 'Obligated'], top.map(o => [fsDisName(o.D.type, o.D.dn, o.D.state, o.D.name, o.D.year), fmtInt(o.n), fsMoney(o.amt)]));
+    return h + '</section>';
+}
+
+function fsNF(P, isCounty, st) {
+    const S = NF.S, rows = isCounty ? [NF.counties.get(P.key)].filter(Boolean) : [...NF.counties.values()].filter(r => r.state === st);
+    let h = `<section class="fs-sec"><h3>Flood Insurance (NFIP)</h3>`;
+    if (!rows.length) return h + '<p class="fs-text">No flood insurance records here.</p></section>';
+    // Policies: Dec 31 snapshots. Use the last one in the range and compare with the first.
+    const snaps = NF.snaps.map((d, i) => ({ d, i, y: +d.slice(0, 4) })), inR = snaps.filter(s => s.y >= fs.from && s.y <= fs.to);
+    const last = inR.length ? inR[inR.length - 1] : null, first = inR.length > 1 ? inR[0] : null;
+    const polAt = s => d3.sum(rows, r => (r.pol[s.i] || {}).n || 0), covAt = s => d3.sum(rows, r => (r.pol[s.i] || {}).cov || 0);
+    const pol1 = last ? polAt(last) : null, pol0 = first ? polAt(first) : null, cov1 = last ? covAt(last) : null;
+    // Claims by year of loss.
+    const a = Math.max(fs.from, NF_FIRST_YEAR), b = fs.to; let cn = 0, cpaid = 0, cd = 0; const byYear = [];
+    for (let y = a; y <= b; y++) { let yd = 0; rows.forEach(r => { const c = r.claims.get(y); if (c) { cn += c.n; cpaid += c.paidN; yd += c.d * fsAdjF(y); } }); cd += yd; byYear.push({ year: y, d: yd }); }
+    // Current only: share insured, repeat-loss properties, communities.
+    const pens = rows.map(r => r.pen).filter(Boolean), inForce = d3.sum(pens, p => p.inForce), structures = d3.sum(pens, p => p.structures);
+    const inSfha = d3.sum(pens, p => p.inForceSfha), stSfha = d3.sum(pens, p => p.structuresSfha);
+    const mls = rows.map(r => r.ml).filter(Boolean), rl = d3.sum(mls, m => m.rl), srl = d3.sum(mls, m => m.srl);
+    const com = !isCounty && S.communities ? S.communities[st] : null;
+    fsRow('Flood insurance', 'Policies in force', pol1, last ? `As of ${last.d}` : 'No snapshot in the years chosen (snapshots start 2009)');
+    fsRow('Flood insurance', 'Policies in force, start of range', pol0, first ? `As of ${first.d}` : '');
+    fsRow('Flood insurance', 'Coverage in force', cov1 === null ? null : Math.round(cov1), last ? `Nominal dollars, as of ${last.d}` : '');
+    fsRow('Flood insurance', 'Claims filed', cn, `Years of loss ${fsSpan(a, b)}`); fsRow('Flood insurance', 'Claims paid', cpaid);
+    fsRow('Flood insurance', 'Amount paid on claims', Math.round(cd), fsDollars());
+    fsRow('Flood insurance', 'Share of homes insured', structures ? Math.round(1e4 * inForce / structures) / 1e4 : null, 'Single snapshot, November 2026');
+    fsRow('Flood insurance', 'Share of homes insured in the high-risk zone', stSfha ? Math.round(1e4 * inSfha / stSfha) / 1e4 : null, 'Single snapshot, November 2026');
+    fsRow('Flood insurance', 'Repeat-loss properties', rl, 'Current'); fsRow('Flood insurance', 'Severe repeat-loss properties', srl, 'Current');
+    if (com) { fsRow('Flood insurance', 'Communities in the NFIP', com.participating, 'Current'); fsRow('Flood insurance', 'Communities in the Community Rating System', com.crs, 'Current'); }
+    h += `<div class="fstats">
+        ${fsCard('Policies in force', pol1 === null ? 'n/a' : fmtInt(pol1), last ? (first ? `${nfSnapLabel(last.d)}; ${hmChange(pol0, pol1)} ${nfSnapLabel(first.d)}` : nfSnapLabel(last.d)) : 'Year-end counts start in 2009')}
+        ${fsCard('Claims paid', fmtInt(cpaid), `${fsMoney(cd)} paid on ${fmtInt(cn)} claims, ${fsSpan(a, b)}`)}
+        ${fsCard('Homes insured', structures ? pctFmt(inForce / structures) : 'n/a', stSfha ? (inSfha > stSfha ? `Policies outnumber FEMA’s count of homes in the high-risk zone (Nov. 2026)` : `${pctFmt(inSfha / stSfha)} in the high-risk zone (Nov. 2026)`) : 'November 2026')}
+        ${fsCard('Repeat-loss properties', fmtInt(rl), `${fmtInt(srl)} severe repeat-loss (current)`)}
+        </div><p class="fs-text">Policies are year-end counts; claims are by year of loss${fs.from < NF_FIRST_YEAR ? ` (claim records start in ${NF_FIRST_YEAR})` : ''}. The share of homes insured and the repeat-loss counts are current figures that do not change with the years chosen.${com ? ` ${fmtInt(com.participating)} of ${fmtInt(com.communities)} communities take part in the NFIP, and ${fmtInt(com.crs)} are in the Community Rating System.` : ''}</p>`;
+    h += fsChart(byYear, [{ key: 'd', label: 'Paid on claims', color: '#2c5d8a' }], v => money(v) || '$0', 'Paid on flood insurance claims by year of loss');
+    return h + '</section>';
+}
+
+function fsNotes(isCounty) {
+    return `<section class="fs-sec fs-notes"><h3>Notes and Sources</h3>
+        <p>Built with the OpenFEMA Data Explorer (Alpha fact sheet). Figures have not yet been checked and will change as FEMA updates its records. Verify against FEMA's datasets before citing.</p>
+        ${isCounty ? "<p>Public Assistance is shown on state fact sheets only. FEMA records the county where each applicant is based, not where the damage happened, so county totals would be misleading.</p>" : ''}
+        <p>Declarations: FEMA Web Disaster Declarations and Declaration Denials${isCounty ? ', and Disaster Declarations Summaries for the county list' : ''}; aid totals from FEMA Web Disaster Summaries. Individual Assistance: Registration Intake and Individuals and Households Program data. Public Assistance: Funded Projects Details (federal share obligated). Flood insurance: NFIP policies, claims, residential penetration rates, multiple-loss properties and the Community Status Book, through a summary file. Population: U.S. Census Bureau, 2020. Hazard Mitigation is not included because FEMA records it by county only as free text.</p>
+        <p>Dollars ${fsDollars()}${fs.adj ? ', adjusted with CPI-U by the year declared (claims: year of loss)' : ''}. This product uses the Federal Emergency Management Agency's OpenFEMA API, but is not endorsed by FEMA. The Federal Government or FEMA cannot vouch for the data or analyses derived from these data after the data have been retrieved from the Agency's website(s).</p></section>`;
+}
+
+// Print only the sheet: hide everything else on the page while the print window is open.
+function fsPrint() {
+    if (!fs.place) return;
+    const hidden = [];
+    let el = $('fsSheet');
+    while (el && el !== document.body) { [...el.parentElement.children].forEach(s => { if (s !== el && !s.classList.contains('fs-hide')) { s.classList.add('fs-hide'); hidden.push(s); } }); el = el.parentElement; }
+    document.body.classList.add('fs-printing');
+    const done = () => { hidden.forEach(s => s.classList.remove('fs-hide')); document.body.classList.remove('fs-printing'); removeEventListener('afterprint', done); };
+    addEventListener('afterprint', done);
+    window.print();
+}
+
 // Sub-tabs inside Disaster Declarations
 function showSub(name) {
     document.querySelectorAll('.subtab').forEach(t => t.classList.toggle('on', t.dataset.sub === name));
@@ -3573,6 +3960,7 @@ document.querySelectorAll('.themes .theme').forEach(p => p.addEventListener('cli
     if (p.dataset.panel === 'declarations' && declarations.length) { renderFeature(); render(); }   // redraw at the visible width
     if (p.dataset.panel === 'hm') { if (hmApps.length) renderHM(); else loadHM(); }
     if (p.dataset.panel === 'about') loadAbout();
+    if (p.dataset.panel === 'factsheet') { if (fsPlaces) fsRender(); else loadFS(); }
     if (p.dataset.panel === 'pa') { if (PA) renderPA(); else loadPA(); }
     if (p.dataset.panel === 'ia') { if (IA) renderIA(); else loadIA(); }
     if (p.dataset.panel === 'nfip') { if (NF) renderNF(); else loadNFIP(); }               // mitigation data loads the first time the tab opens
@@ -3596,6 +3984,8 @@ declReady.then(() => {
 const [startPanel, startSub] = location.hash.slice(1).split('/');
 if (startPanel && $('panel-' + startPanel)) document.querySelector(`.themes .theme[data-panel="${startPanel}"]`).click();
 if (startPanel === 'declarations' && startSub && $('sub-' + startSub)) showSub(startSub);
+// In-page links that scroll to a section without changing the tab address.
+document.addEventListener('click', e => { const a = e.target.closest('a[data-jump]'); if (!a) return; e.preventDefault(); const t = document.getElementById(a.dataset.jump); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
 })();
 </script>
 </body>
