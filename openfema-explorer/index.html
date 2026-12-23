@@ -360,7 +360,7 @@ h1 .beta { font-family: "Public Sans", sans-serif; font-size: 13px; font-weight:
         <button class="theme" data-panel="ia">Individual Assistance</button>
         <button class="theme" data-panel="pa">Public Assistance</button>
         <button class="theme" data-panel="hm">Hazard Mitigation</button>
-        <button class="theme soon" data-panel="nfip" disabled>Flood Insurance <span class="alpha">Coming soon</span></button>
+        <button class="theme" data-panel="nfip">Flood Insurance</button>
         <button class="theme" data-panel="factsheet">Create a Fact Sheet <span class="alpha">Alpha</span></button>
         <button class="theme" data-panel="about">About OpenFEMA</button>
     </nav>
@@ -1135,7 +1135,7 @@ h1 .beta { font-family: "Public Sans", sans-serif; font-size: 13px; font-weight:
                     <label class="fs-check"><input type="checkbox" data-fs="decl" checked> Disaster declarations</label>
                     <label class="fs-check"><input type="checkbox" data-fs="ia" checked> Individual Assistance</label>
                     <label class="fs-check"><input type="checkbox" data-fs="pa" checked> Public Assistance</label>
-                    <label class="fs-check" style="display:none"><input type="checkbox" data-fs="nf"> Flood insurance</label>
+                    <label class="fs-check"><input type="checkbox" data-fs="nf" checked> Flood insurance</label>
                 </div>
                 <div class="fs-row">
                     <span class="fs-lab">Show</span>
@@ -3640,7 +3640,7 @@ function setup() {
 // Builds a printable summary for one state, territory or county from the data the other tabs already use.
 // Hazard Mitigation is left out on purpose: its only county field is free text ("benefiting counties").
 const FS_POP_URL = 'data/county-pop.js', FS_START_HASH = location.hash;   // the tab click below rewrites the address, so keep the original
-const fs = { place: '', from: null, to: null, adj: true, decl: true, ia: true, pa: true, nf: false, charts: true, tables: true, covid: false, rows: [] };
+const fs = { place: '', from: null, to: null, adj: true, decl: true, ia: true, pa: true, nf: true, charts: true, tables: true, covid: false, rows: [] };
 let fsLoaded = null, fsPlaces = null;
 const fsDDS = new Map();   // county declarations loaded live, by county FIPS
 const FS_TYPES = [['Major Disaster', 'Major disasters', '#003366'], ['Emergency', 'Emergencies', '#8fb0cf'], ['Fire Management', 'Fire management grants', '#e3a36b']];
